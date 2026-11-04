@@ -38,13 +38,9 @@ Esta versão do repositório corresponde à **primeira entrega** do projeto. Ela
 
 ---
 
-## 🔗 Protótipo e Gestão do Projeto
+## 📄 Documentação
 
-| Recurso | Link |
-|-------|------|
-| 📋 **Trello** | [Quadro do projeto](https://trello.com/invite/b/699895865de97ce9e1ed0a19/ATTI092d2e5ed783761fc1dc5a293b494341499AB6EA/projeto-integrador) |
-| 🎨 **Figma** | [Protótipo](https://cleat-pickle-20252208.figma.site/login) |
-| 📄 **Documentação** | [`Documentação/MaintSys_Documentacao.docx`](Documentação/MaintSys_Documentacao.docx) |
+A documentação do projeto está em [`Documentação/MaintSys_Documentacao.docx`](Documentação/MaintSys_Documentacao.docx).
 
 ---
 
@@ -129,7 +125,6 @@ Desenvolver o **Back-End do MaintSys** para controle de manutenção de maquiná
 ## 📋 Metodologia e Planejamento
 
 - **Levantamento de requisitos:** identificação dos problemas da gestão de manutenção (falta de organização, demora nos atendimentos e ausência de histórico).
-- **Prototipagem:** telas de login, cadastro e dashboard desenhadas no **Figma**.
 - **Metodologias ágeis:** desenvolvimento em **sprints**, com entregas contínuas.
 - **Versionamento:** **Git e GitHub** para controle de versões e colaboração.
 - **Documentação:** documento do projeto na pasta [`Documentação`](Documentação).
