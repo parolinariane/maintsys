@@ -1,0 +1,14 @@
+{
+    "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.": "Esqueceu sua senha? Sem problema. Informe seu e-mail e enviaremos um link para você criar uma nova senha.",
+    "Email": "E-mail",
+    "Email Password Reset Link": "Enviar link de redefinição",
+    "Password": "Senha",
+    "Confirm Password": "Confirmar senha",
+    "Confirm": "Confirmar",
+    "Reset Password": "Redefinir senha",
+    "This is a secure area of the application. Please confirm your password before continuing.": "Esta é uma área protegida. Confirme sua senha para continuar.",
+    "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Obrigado por se cadastrar! Antes de começar, confirme seu e-mail clicando no link que enviamos. Se não recebeu, podemos enviar outro.",
+    "A new verification link has been sent to the email address you provided during registration.": "Um novo link de verificação foi enviado para o e-mail informado no cadastro.",
+    "Resend Verification Email": "Reenviar e-mail de verificação",
+    "Log Out": "Sair"
+}
