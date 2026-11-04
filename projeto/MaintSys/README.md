@@ -148,35 +148,6 @@ Relacionamento: **um técnico pertence a um usuário** (`Tecnico::user()`) e **u
 
 ---
 
-## Estrutura do projeto
-
-```
-app/
-├── Http/Controllers/
-│   ├── DashboardController.php
-│   ├── MaquinaController.php
-│   ├── TecnicoController.php
-│   └── Auth/                  # Login, logout e recuperação de senha
-└── Models/                    # User, Maquina, Tecnico
-database/
-├── migrations/                # users, cache, maquinas, tecnicos
-├── seeders/                   # UserSeeder, DatabaseSeeder
-└── factories/                 # User, Maquina, Tecnico
-lang/pt_BR/                    # Mensagens em português
-resources/views/
-├── layouts/                   # app (área logada) e guest (telas de acesso)
-├── auth/                      # Login, recuperação e confirmação de senha
-├── maquinas/                  # index, create, edit, show
-├── tecnicos/                  # index, create, edit, show
-├── dashboard.blade.php
-└── welcome.blade.php          # Página inicial
-routes/
-├── web.php                    # Rotas do sistema
-└── auth.php                   # Rotas de autenticação
-```
-
----
-
 ## Testes
 
 ```bash

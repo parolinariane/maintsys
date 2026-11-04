@@ -131,21 +131,12 @@ Desenvolver o **Back-End do MaintSys** para controle de manutenção de maquiná
 
 ---
 
-## 📁 Estrutura do repositório
-
-```
-├── Documentação/            # Documento do projeto (.docx)
-└── projeto/
-    └── MaintSys/            # Aplicação Laravel (ver README próprio)
-```
-
----
-
 ## 👥 Equipe
 
-| Douglas Nogueira | Hayron de Oliveira | Gabriel Marques |
-|:---:|:---:|:---:|
-| Desenvolvedor | PO / Scrum Master | Desenvolvedor |
+- Hayron de Oliveira
+- Ariane Parolin Calarga
+- Pedro de Brito
+- Julia Leao Rodrigues
 
 <div align="center">
 <sub>Projeto Integrador — Indústria 4.0 · 2026</sub>
