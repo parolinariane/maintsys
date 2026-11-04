@@ -129,17 +129,6 @@ Desenvolver o **Back-End do MaintSys** para controle de manutenção de maquiná
 - **Versionamento:** **Git e GitHub** para controle de versões e colaboração.
 - **Documentação:** documento do projeto na pasta [`Documentação`](Documentação).
 
-### 📅 Sprints
-
-| Sprint | Período | Entregas |
-|--------|---------|---------|
-| Sprint 1 | 20/02 – 25/02/2026 | Requisitos, Prototipagem, Metodologias, Versionamento, Documentação |
-| Sprint 2 | 13/03 – 18/03/2026 | Revisão geral + Diagrama de Classes e Sequência |
-| Sprint 3 | 01/04 – 10/04/2026 | Revisão geral + Diagramação de Banco de Dados |
-| Sprint 4 | 29/04 – 08/05/2026 | Revisão geral + Testes de Acessibilidade e Funcionalidades |
-| Sprint 5 | 27/05 – 29/05/2026 | Revisão geral + Qualidade de Software + Implantação (Parte I) |
-| Sprint 6 | 12/06 – 17/06/2026 | Implantação (Parte II) + Entrega e Apresentação |
-
 ---
 
 ## 📁 Estrutura do repositório
