@@ -125,7 +125,7 @@ Desenvolver o **Back-End do MaintSys** para controle de manutenção de maquiná
 ## 📋 Metodologia e Planejamento
 
 - **Levantamento de requisitos:** identificação dos problemas da gestão de manutenção (falta de organização, demora nos atendimentos e ausência de histórico).
-- **Metodologias ágeis:** desenvolvimento em **sprints**, com entregas contínuas.
+- **Desenvolvimento incremental:** o sistema é construído por etapas, com entregas parciais que vão somando funcionalidades (esta é a 1ª entrega).
 - **Versionamento:** **Git e GitHub** para controle de versões e colaboração.
 - **Documentação:** documento do projeto na pasta [`Documentação`](Documentação).
 
