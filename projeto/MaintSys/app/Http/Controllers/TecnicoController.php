@@ -14,10 +14,10 @@
  * index → lista paginada de técnicos
  * create → exibe formulário
  * store → salva novo técnico + cria usuário em transação
- * show → exibe detalhes do técnico
+ * show → exibe detalhes com ordens e histórico
  * edit → exibe formulário de edição
  * update → atualiza técnico e usuário em transação
- * destroy → deleta técnico e usuário associado
+ * destroy → deleta técnico após validações
  */
 
 // Define o namespace do controller dentro da estrutura do Laravel
@@ -43,7 +43,7 @@ class TecnicoController extends Controller
      * FUNÇÃO: index()
      * ENTRADA: Nenhuma (Request automático)
      * PROCESSAMENTO:
-     *   1. Busca todos os técnicos
+     *   1. Busca todos os técnicos com contagem de ordens
      *   2. Ordena por mais recentes primeiro
      *   3. Pagina em 15 registros por página
      * SAÍDA: View com lista paginada de técnicos
@@ -51,9 +51,10 @@ class TecnicoController extends Controller
      */
     public function index()
     {
+        // Adiciona coluna virtual 'ordens_count' com total de O.S. de cada técnico
         // Ordena pelo mais recente (campo created_at decrescente)
         // Divide o resultado em páginas de 15 registros
-        $tecnicos = Tecnico::latest()->paginate(15);
+        $tecnicos = Tecnico::withCount('ordens')->latest()->paginate(15);
 
         // Retorna a view de listagem passando a coleção paginada de técnicos
         return view('tecnicos.index', compact('tecnicos'));
@@ -158,16 +159,22 @@ class TecnicoController extends Controller
      * ENTRADA: $id (string) - ID do técnico a exibir
      * PROCESSAMENTO:
      *   1. Busca técnico pelo ID (ou lança erro 404 se não existe)
-     *   2. Passa para view
+     *   2. Eager loads relacionamentos:
+     *      - ordens.maquina (todas as O.S. e máquinas associadas)
+     *      - historicos.maquina (históricos de manutenção com máquinas)
+     *   3. Passa para view
      * SAÍDA: View com detalhes completos do técnico
      * USO: GET /tecnicos/{id}
      */
     public function show(string $id)
     {
+        // Carrega o técnico com seus relacionamentos em uma única consulta (evita o problema N+1)
+        // 'ordens.maquina' carrega todas as ordens de serviço e a máquina de cada ordem
+        // 'historicos.maquina' carrega todos os históricos de manutenção e a máquina de cada histórico
         // findOrFail lança exceção 404 automaticamente se o ID não existir
-        $tecnico = Tecnico::findOrFail($id);
+        $tecnico = Tecnico::with(['ordens.maquina', 'historicos.maquina'])->findOrFail($id);
 
-        // Retorna a view de detalhes passando o técnico
+        // Retorna a view de detalhes passando o técnico com todos os relacionamentos carregados
         return view('tecnicos.show', compact('tecnico'));
     } // fim do método show
 
@@ -304,16 +311,33 @@ class TecnicoController extends Controller
      * ENTRADA: $id (string) - ID do técnico a deletar
      * PROCESSAMENTO:
      *   1. Busca técnico pelo ID
-     *   2. Em transação DB:
+     *   2. Valida se existem ordens de serviço (se sim, aborta)
+     *   3. Valida se existem históricos (se sim, aborta)
+     *   4. Em transação DB:
      *      a. Deleta técnico
      *      b. Se técnico tem usuário com role 'usuario', deleta usuário também
-     * SAÍDA: Redirecionamento com mensagem de sucesso
+     * SAÍDA: Redirecionamento com mensagem de sucesso ou erro
      * USO: DELETE /tecnicos/{id}
+     * NOTAS: Impede deleção se há dados vinculados (integridade referencial)
      */
     public function destroy(string $id)
     {
         // Busca o técnico pelo ID e retorna 404 se não encontrado
         $tecnico = Tecnico::findOrFail($id);
+
+        // Verifica se existe pelo menos uma ordem de serviço vinculada ao técnico
+        if ($tecnico->ordens()->exists()) {
+            // Retorna para a listagem com mensagem de erro informando o bloqueio
+            return redirect()->route('tecnicos.index')
+                ->with('error', 'Não é possível excluir: existem O.S. vinculadas a este técnico.');
+        } // fim da verificação de ordens
+
+        // Verifica se existe pelo menos um histórico de manutenção vinculado ao técnico
+        if ($tecnico->historicos()->exists()) {
+            // Retorna para a listagem com mensagem de erro informando o bloqueio
+            return redirect()->route('tecnicos.index')
+                ->with('error', 'Nao e possivel excluir: existem historicos vinculados a este tecnico.');
+        } // fim da verificação de históricos
 
         // Abre transação para deletar técnico e usuário de forma atômica
         DB::transaction(function () use ($tecnico) {

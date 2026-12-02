@@ -35,11 +35,27 @@
     <div class="page-actions">
         {{-- Botão para voltar à listagem --}}
         <a href="{{ route('maquinas.index') }}" class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Voltar</a>
-        {{-- Link para o formulário de edição da máquina --}}
+        {{-- Histórico de manutenções da máquina (permissão historico.visualizar) --}}
+        @if(auth()->user()->hasPermission('historico.visualizar'))
+        <a href="{{ route('historico.por-maquina', $maquina) }}" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>
+            Histórico
+        </a>
+        @endif
+        {{-- Abrir O.S. já com esta máquina selecionada (permissão ordens.criar) --}}
+        @if(auth()->user()->hasPermission('ordens.criar'))
+        <a href="{{ route('ordens.create', ['maquina_id' => $maquina->id]) }}" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Abrir O.S.
+        </a>
+        @endif
+        {{-- Link para o formulário de edição da máquina (permissão maquinas.editar) --}}
+        @if(auth()->user()->hasPermission('maquinas.editar'))
         <a href="{{ route('maquinas.edit', $maquina) }}" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
             Editar
         </a>
+        @endif
     </div>
 </div> {{-- fim do page-header --}}
 
@@ -61,6 +77,7 @@
             ['Fabricante',   $maquina->fabricante ?? '—'],
             ['Localização',  $maquina->localizacao],
             ['Cadastro',     $maquina->data_cadastro?->format('d/m/Y') ?? '—'],
+            ['Total de O.S.', $maquina->ordens->count()],
         ] as [$label, $value])
         <div class="detail-row">
             <span class="detail-label">{{ $label }}</span>
@@ -69,15 +86,54 @@
         @endforeach {{-- fim do loop de dados da máquina --}}
     </section>
 
-    {{-- COLUNA DIREITA: descrição/observações do equipamento --}}
-    <section class="card">
-        <div class="section-label">Descrição / observações</div>
-        @if($maquina->descricao)
-            <p class="detail-text">{{ $maquina->descricao }}</p>
-        @else
-            <p class="detail-text">Nenhuma observação cadastrada para este equipamento.</p>
-        @endif {{-- fim do bloco de descrição --}}
-    </section>
+    {{-- COLUNA DIREITA: descrição e ordens de serviço do equipamento --}}
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+        <section class="card">
+            <div class="section-label">Descrição / observações</div>
+            @if($maquina->descricao)
+                <p class="detail-text">{{ $maquina->descricao }}</p>
+            @else
+                <p class="detail-text">Nenhuma observação cadastrada para este equipamento.</p>
+            @endif {{-- fim do bloco de descrição --}}
+        </section>
+
+        {{-- Ordens de serviço da máquina (mais recentes primeiro) --}}
+        <div>
+            <div class="section-label">Ordens de serviço</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Número</th><th>Tipo</th><th>Prioridade</th><th>Técnico</th><th>Status</th><th>Abertura</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($maquina->ordens->sortByDesc('created_at') as $os)
+                        @php
+                            $pc  = match($os->prioridade){ 'critica'=>'red', 'alta'=>'orange', 'media'=>'yellow', default=>'gray' };
+                            $sc2 = match($os->status){ 'aberta'=>'blue', 'em_andamento'=>'yellow', 'concluida'=>'green', default=>'gray' };
+                        @endphp
+                        <tr>
+                            {{-- Número da O.S. com link para os detalhes --}}
+                            <td class="cell-code"><a href="{{ route('ordens.show', $os) }}">{{ $os->numero }}</a></td>
+                            <td><span class="badge {{ $os->tipo === 'corretiva' ? 'badge-orange' : 'badge-blue' }}">{{ $os->tipo_label }}</span></td>
+                            <td><span class="badge badge-{{ $pc }}">{{ $os->prioridade_label }}</span></td>
+                            <td class="cell-muted">{{ $os->tecnico->nome ?? '—' }}</td>
+                            <td><span class="badge badge-{{ $sc2 }}">{{ $os->status_label }}</span></td>
+                            <td class="cell-muted">{{ $os->data_abertura?->format('d/m/Y') ?? '—' }}</td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/></svg>
+                                <b>Sem ordens de serviço</b>
+                                Nenhuma O.S. foi aberta para este equipamento.
+                            </td>
+                        </tr>
+                        @endforelse {{-- fim do loop de O.S. da máquina --}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
 </div> {{-- fim do grid da ficha --}}
 

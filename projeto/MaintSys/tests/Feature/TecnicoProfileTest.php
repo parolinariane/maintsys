@@ -14,7 +14,7 @@ class TecnicoProfileTest extends TestCase
 
     public function test_creating_tecnico_also_creates_linked_user_profile(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin_master']);
 
         $response = $this->actingAs($admin)->post(route('tecnicos.store'), [
             'nome' => 'Carlos Tecnico',
@@ -40,7 +40,7 @@ class TecnicoProfileTest extends TestCase
 
     public function test_updating_tecnico_keeps_linked_user_profile_in_sync(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin_master']);
         $tecnico = Tecnico::factory()->create();
 
         $response = $this->actingAs($admin)->put(route('tecnicos.update', $tecnico), [
@@ -68,7 +68,7 @@ class TecnicoProfileTest extends TestCase
 
     public function test_deleting_tecnico_also_removes_auto_created_user_profile(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin_master']);
         $tecnico = Tecnico::factory()->create();
         $userId = $tecnico->user_id;
 

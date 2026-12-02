@@ -43,11 +43,13 @@
     {{-- Área de botões de ação --}}
     <div class="page-actions">
         <a href="{{ route('tecnicos.index') }}" class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Voltar</a>
-        {{-- Link para o formulário de edição do técnico --}}
+        {{-- Link para o formulário de edição (permissão tecnicos.editar) --}}
+        @if(auth()->user()->hasPermission('tecnicos.editar'))
         <a href="{{ route('tecnicos.edit', $tecnico) }}" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
             Editar
         </a>
+        @endif
     </div>
 </div> {{-- fim do page-header --}}
 
@@ -86,6 +88,7 @@
             ['E-mail',        $tecnico->email],
             ['Telefone',      $telefone ?: '—'],
             ['Cadastro',      $tecnico->created_at->format('d/m/Y')],
+            ['Total de O.S.', $tecnico->ordens->count()],
         ] as [$label, $value])
         <div class="detail-row">
             <span class="detail-label">{{ $label }}</span>
@@ -124,5 +127,40 @@
     </section>
 
 </div> {{-- fim do grid da ficha --}}
+
+{{-- ORDENS DE SERVIÇO atribuídas ao técnico (mais recentes primeiro) --}}
+<div style="margin-top:24px">
+    <div class="section-label">Ordens de serviço atribuídas</div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Número</th><th>Máquina</th><th>Tipo</th><th>Status</th><th>Abertura</th></tr>
+            </thead>
+            <tbody>
+                @forelse($tecnico->ordens->sortByDesc('created_at') as $os)
+                @php $sc = match($os->status){ 'aberta'=>'blue', 'em_andamento'=>'yellow', 'concluida'=>'green', default=>'gray' }; @endphp
+                <tr>
+                    {{-- Número da O.S. com link para os detalhes --}}
+                    <td class="cell-code"><a href="{{ route('ordens.show', $os) }}">{{ $os->numero }}</a></td>
+                    <td class="cell-strong">{{ $os->maquina->modelo ?? '—' }}</td>
+                    <td><span class="badge {{ $os->tipo === 'corretiva' ? 'badge-orange' : 'badge-blue' }}">{{ $os->tipo_label }}</span></td>
+                    <td><span class="badge badge-{{ $sc }}">{{ $os->status_label }}</span></td>
+                    <td class="cell-muted">{{ $os->data_abertura?->format('d/m/Y') ?? '—' }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/></svg>
+                        <b>Sem ordens atribuídas</b>
+                        Nenhuma O.S. foi atribuída a este técnico ainda.
+                    </td>
+                </tr>
+                @endforelse {{-- fim do loop de O.S. do técnico --}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
 
 @endsection {{-- fim da seção content --}}
