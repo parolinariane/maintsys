@@ -39,6 +39,11 @@ jobs:
       - name: Build web (para as capturas)
         run: |
           dart run sqflite_common_ffi_web:setup
+          # O setup baixa um sqlite3.wasm antigo; usa o da mesma versão do pacote sqlite3 resolvido.
+          V=$(awk '/^  sqlite3:/{f=1} f&&/version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)
+          echo "sqlite3 resolvido: $V"
+          curl -fsSL -o web/sqlite3.wasm "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-$V/sqlite3.wasm" \
+            && echo "sqlite3.wasm $V baixado" || echo "mantendo o sqlite3.wasm do setup"
           flutter build web --release
 
       - uses: actions/setup-node@v4
