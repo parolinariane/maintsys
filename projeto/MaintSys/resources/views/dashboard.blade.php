@@ -71,7 +71,7 @@
 {{-- Inicia a seção de conteúdo principal da página --}}
 @section('content')
 
-@php($u = auth()->user())
+@php $u = auth()->user(); @endphp
 
 {{-- Cabeçalho da página: saudação e data atual --}}
 <div class="page-header">
@@ -214,7 +214,7 @@
                         <tr><th>Número</th><th>Máquina</th><th>Técnico</th><th>Prioridade</th><th>Status</th></tr>
                     </thead>
                     <tbody>
-                        @php($podeVerOrdem = $u->hasPermission('ordens.visualizar'))
+                        @php $podeVerOrdem = $u->hasPermission('ordens.visualizar'); @endphp
                         @forelse($ordensRecentes as $ordem)
                             @php
                                 // Cor do badge de prioridade

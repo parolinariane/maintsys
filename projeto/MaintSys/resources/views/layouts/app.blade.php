@@ -782,7 +782,7 @@ document.addEventListener('DOMContentLoaded', function () {
         </a>
     </nav>
 
-    @php($usuarioLogado = auth()->user())
+    @php $usuarioLogado = auth()->user(); @endphp
 
     <div class="sidebar-section">Equipamentos</div>
     <nav>
