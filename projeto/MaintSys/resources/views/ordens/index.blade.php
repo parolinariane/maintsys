@@ -66,8 +66,8 @@
         {{-- Cabeçalho da tabela com nomes das colunas --}}
         <thead>
             <tr>
-                <th>Número</th><th>Tipo</th><th>Máquina</th><th>Técnico</th>
-                <th>Prioridade</th><th>Status</th><th>Abertura</th><th>Prevista</th>
+                <th>Número</th><th>Tipo</th><th>Máquina / técnico</th>
+                <th>Prioridade</th><th>Status</th><th>Abertura / prevista</th>
                 <th style="text-align:right">Ações</th>
             </tr>
         </thead>
@@ -81,10 +81,8 @@
                 <td>
                     <span class="badge {{ $os->tipo === 'corretiva' ? 'badge-orange' : 'badge-blue' }}">{{ $os->tipo_label }}</span>
                 </td>
-                {{-- Modelo da máquina vinculada em negrito; "—" se não houver --}}
-                <td class="cell-strong">{{ $os->maquina->modelo ?? '—' }}</td>
-                {{-- Nome do técnico responsável; "—" se não houver --}}
-                <td class="cell-muted">{{ $os->tecnico->nome ?? '—' }}</td>
+                {{-- Máquina em negrito e, abaixo, o técnico responsável --}}
+                <td class="cell-strong">{{ $os->maquina->modelo ?? '—' }}<span class="cell-sub">{{ $os->tecnico->nome ?? 'Sem técnico' }}</span></td>
                 <td>
                     {{-- Define a cor do badge de prioridade --}}
                     @php $pc = match($os->prioridade){
@@ -105,10 +103,11 @@
                     }; @endphp
                     <span class="badge badge-{{ $sc }}">{{ $os->status_label }}</span>
                 </td>
-                {{-- Data de abertura no formato DD/MM/AAAA --}}
-                <td class="cell-muted">{{ $os->data_abertura->format('d/m/Y') }}</td>
-                {{-- Data prevista de conclusão; "—" se não informada --}}
-                <td class="cell-muted">{{ $os->data_prevista ? $os->data_prevista->format('d/m/Y') : '—' }}</td>
+                {{-- Data de abertura e, abaixo, a data prevista de conclusão --}}
+                <td class="nowrap">
+                    {{ $os->data_abertura->format('d/m/Y') }}
+                    <span class="cell-sub">prev. {{ $os->data_prevista ? $os->data_prevista->format('d/m/Y') : '—' }}</span>
+                </td>
                 <td>
                     {{-- Container de botões de ação da linha --}}
                     <div class="actions" style="justify-content:flex-end">
@@ -143,7 +142,7 @@
             @empty
             <tr>
                 {{-- Célula única cobrindo todas as colunas com mensagem de lista vazia --}}
-                <td colspan="9" class="empty-state">
+                <td colspan="7" class="empty-state">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
                     <b>Nenhuma ordem de serviço</b>
                     Abra a primeira O.S. para registrar uma manutenção.

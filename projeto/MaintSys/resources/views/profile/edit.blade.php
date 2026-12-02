@@ -122,7 +122,7 @@
                                 <span class="badge badge-gray">{{ $data['maquina'] }}</span>
                             @endif
                             @if(!empty($data['prioridade']))
-                                <span class="badge badge-orange">{{ ucfirst($data['prioridade']) }}</span>
+                                <span class="badge badge-orange">{{ ['baixa' => 'Baixa', 'media' => 'Média', 'alta' => 'Alta', 'critica' => 'Crítica'][$data['prioridade']] ?? ucfirst($data['prioridade']) }}</span>
                             @endif
                             @if(!empty($data['data_prevista']))
                                 <span class="badge badge-gray">Prevista {{ \Illuminate\Support\Carbon::parse($data['data_prevista'])->format('d/m/Y') }}</span>

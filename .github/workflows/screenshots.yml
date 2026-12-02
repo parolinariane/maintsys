@@ -1,0 +1,63 @@
+name: Capturas de tela
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [screenshots]
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: projeto/MaintSys
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, openssl, curl, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Banco com dados de demonstração
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_FAKER_LOCALE=.*/APP_FAKER_LOCALE=pt_BR/' .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --force
+          php ../../.github/screenshots/demo-data.php
+
+      - name: Subir o servidor
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/login && break; sleep 1; done
+
+      - name: Tirar capturas
+        working-directory: .github/screenshots
+        run: |
+          npm init -y > /dev/null
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node capture.mjs http://127.0.0.1:8000 ../../projeto/MaintSys/demo-ids.json screenshots
+
+      - name: Log do Laravel (se houver erro)
+        if: always()
+        run: tail -n 80 storage/logs/laravel.log 2>/dev/null || echo "sem log"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-maintsys
+          path: .github/screenshots/screenshots/
