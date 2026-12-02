@@ -183,7 +183,16 @@
             border-top: 1px solid var(--line-dark);
         }
 
-        .user-card { display: flex; align-items: center; gap: 12px; padding: 6px; }
+        .user-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .2s; }
+        a.user-card:hover { background: rgba(255,255,255,.06); }
+        a.user-card.active { background: rgba(227,0,15,.14); }
+        .notif-count {
+            position: absolute; top: 0; left: 36px;
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+            display: grid; place-items: center;
+            background: var(--red); color: #fff; font: 700 10px var(--sans);
+            box-shadow: 0 0 0 2px var(--ink);
+        }
         .avatar {
             width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
             display: grid; place-items: center;
@@ -773,36 +782,79 @@ document.addEventListener('DOMContentLoaded', function () {
         </a>
     </nav>
 
+    @php($usuarioLogado = auth()->user())
+
     <div class="sidebar-section">Equipamentos</div>
     <nav>
+        @if($usuarioLogado->hasPermission('maquinas.visualizar'))
         <a href="{{ route('maquinas.index') }}" class="{{ request()->routeIs('maquinas.*') ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
             Máquinas
         </a>
+        @endif
+        @if($usuarioLogado->hasPermission('historico.visualizar'))
+        <a href="{{ route('historico.index') }}" class="{{ request()->routeIs('historico.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>
+            Histórico
+        </a>
+        @endif
     </nav>
 
     <div class="sidebar-section">Operações</div>
     <nav>
+        @if($usuarioLogado->hasPermission('ordens.visualizar'))
+        <a href="{{ route('ordens.index') }}" class="{{ request()->routeIs('ordens.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+            Ordens de Serviço
+        </a>
+        @endif
+        @if($usuarioLogado->hasPermission('tecnicos.visualizar'))
         <a href="{{ route('tecnicos.index') }}" class="{{ request()->routeIs('tecnicos.*') ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
             Técnicos
         </a>
+        @endif
     </nav>
+
+    {{-- Área administrativa: só aparece para quem pode gerenciar usuários --}}
+    @if($usuarioLogado->canManageUsers())
+    <div class="sidebar-section">Administração</div>
+    <nav>
+        @if($usuarioLogado->hasPermission('usuarios.visualizar'))
+        <a href="{{ route('usuarios.index') }}" class="{{ request()->routeIs('usuarios.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+            Usuários
+        </a>
+        @endif
+        @if($usuarioLogado->hasPermission('acesso.gerenciar'))
+        <a href="{{ route('acesso.index') }}" class="{{ request()->routeIs('acesso.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Gerenciar Acesso
+        </a>
+        @endif
+    </nav>
+    @endif
 
     <div class="sidebar-footer">
         @php
             // Iniciais do usuário para o avatar (ex.: "Carlos Silva" → "CS")
-            $iniciais = collect(explode(' ', trim(auth()->user()->name)))->filter()->take(2)
+            $iniciais = collect(explode(' ', trim($usuarioLogado->name)))->filter()->take(2)
                 ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
+            // Notificações não lidas (ex.: O.S. atribuída ao técnico)
+            $notificacoesNaoLidas = $usuarioLogado->unreadNotifications()->count();
         @endphp
-        <div class="user-card">
+        {{-- Cartão do usuário: leva ao perfil, onde ficam as notificações --}}
+        <a href="{{ route('profile.edit') }}" class="user-card {{ request()->routeIs('profile.*') ? 'active' : '' }}" title="Meu perfil e notificações">
             <div class="avatar">{{ $iniciais }}</div>
+            @if($notificacoesNaoLidas > 0)
+                <span class="notif-count" aria-label="{{ $notificacoesNaoLidas }} notificações não lidas">{{ $notificacoesNaoLidas > 9 ? '9+' : $notificacoesNaoLidas }}</span>
+            @endif
             <div class="user-info">
-                <div class="user-name">{{ auth()->user()->name }}</div>
-                <div class="user-email">{{ auth()->user()->email }}</div>
-                <div class="user-role">{{ auth()->user()->role }}</div>
+                <div class="user-name">{{ $usuarioLogado->name }}</div>
+                <div class="user-email">{{ $usuarioLogado->email }}</div>
+                <div class="user-role">{{ $usuarioLogado->role }}</div>
             </div>
-        </div>
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-logout">

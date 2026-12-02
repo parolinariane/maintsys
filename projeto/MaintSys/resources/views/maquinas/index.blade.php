@@ -21,11 +21,13 @@
         {{-- Título principal da página --}}
         Máquinas
     </div>
-    {{-- Link para o formulário de cadastro de nova máquina --}}
+    {{-- Link para o formulário de cadastro (somente com permissão maquinas.criar) --}}
+    @if(auth()->user()->hasPermission('maquinas.criar'))
     <a href="{{ route('maquinas.create') }}" class="btn btn-primary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Nova máquina
     </a>
+    @endif
 </div> {{-- fim do page-header --}}
 
 {{-- Cards de estatísticas rápidas de status das máquinas --}}
@@ -47,7 +49,7 @@
         <thead>
             <tr>
                 <th>#</th><th>Nº Série</th><th>Modelo</th><th>Fabricante</th>
-                <th>Localização</th><th>Cadastro</th><th>Status</th><th style="text-align:right">Ações</th>
+                <th>Localização</th><th>Cadastro</th><th>Status</th><th style="text-align:center">O.S.</th><th style="text-align:right">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -79,6 +81,8 @@
                     {{-- Badge colorido com o rótulo legível do status --}}
                     <span class="badge badge-{{ $sc }}">{{ $m->status_label }}</span>
                 </td>
+                {{-- Quantidade de ordens de serviço da máquina (withCount no controller) --}}
+                <td class="cell-muted" style="text-align:center">{{ $m->ordens_count }}</td>
                 <td>
                     {{-- Container de botões de ação da linha --}}
                     <div class="actions" style="justify-content:flex-end">
@@ -86,11 +90,14 @@
                         <a href="{{ route('maquinas.show', $m) }}" class="btn btn-secondary btn-icon" title="Ver detalhes">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                         </a>
-                        {{-- Link para o formulário de edição da máquina --}}
+                        {{-- Link para o formulário de edição (permissão maquinas.editar) --}}
+                        @if(auth()->user()->hasPermission('maquinas.editar'))
                         <a href="{{ route('maquinas.edit', $m) }}" class="btn btn-secondary btn-icon" title="Editar">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
                         </a>
-                        {{-- Formulário POST com spoofing de método DELETE para excluir a máquina --}}
+                        @endif
+                        {{-- Exclusão (permissão maquinas.deletar): POST com spoofing de método DELETE --}}
+                        @if(auth()->user()->hasPermission('maquinas.deletar'))
                         <form method="POST" action="{{ route('maquinas.destroy', $m) }}"
                               onsubmit="confirmDelete(this, 'Excluir a máquina {{ $m->modelo }}?'); return false;">
                             {{-- Token CSRF para segurança + spoofing do método DELETE --}}
@@ -100,6 +107,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
                             </button>
                         </form>
+                        @endif
                     </div>
                 </td>
             </tr>
@@ -107,7 +115,7 @@
             @empty
             <tr>
                 {{-- Célula única cobrindo todas as colunas com mensagem de lista vazia --}}
-                <td colspan="8" class="empty-state">
+                <td colspan="9" class="empty-state">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
                     <b>Nenhuma máquina cadastrada</b>
                     Comece adicionando o primeiro equipamento do inventário.

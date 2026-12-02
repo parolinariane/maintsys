@@ -50,6 +50,30 @@ class Maquina extends Model
     ];
 
     /**
+     * Relacionamento: Uma máquina pode ter múltiplas ordens de serviço
+     * ENTRADA: Nenhuma
+     * PROCESSAMENTO: Define relacionamento hasMany com OrdemServico
+     * SAÍDA: Coleção de ordens de serviço da máquina
+     */
+    public function ordens()
+    {
+        // Uma máquina pode ser objeto de várias ordens de serviço ao longo do tempo
+        return $this->hasMany(OrdemServico::class, 'maquina_id');
+    } // fim do método ordens
+
+    /**
+     * Relacionamento: Uma máquina pode ter múltiplos históricos de manutenção
+     * ENTRADA: Nenhuma
+     * PROCESSAMENTO: Define relacionamento hasMany com HistoricoManutencao
+     * SAÍDA: Coleção de históricos de manutenção da máquina
+     */
+    public function historicos()
+    {
+        // Uma máquina pode ter várias manutenções registradas em seu histórico
+        return $this->hasMany(HistoricoManutencao::class, 'maquina_id');
+    } // fim do método historicos
+
+    /**
      * QUERY SCOPE: scopeOperacional($query)
      * ENTRADA: $query (Builder) - query builder do Laravel
      * PROCESSAMENTO: Filtra máquinas com status 'operacional'

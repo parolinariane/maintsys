@@ -58,6 +58,18 @@ class Tecnico extends Model
     ];
 
     /**
+     * Relacionamento: Um técnico pode ter múltiplas ordens de serviço
+     * ENTRADA: Nenhuma
+     * PROCESSAMENTO: Define relacionamento hasMany com OrdemServico
+     * SAÍDA: Coleção de ordens de serviço atribuídas ao técnico
+     */
+    public function ordens()
+    {
+        // Um técnico pode ser responsável por várias ordens de serviço
+        return $this->hasMany(OrdemServico::class, 'tecnico_id');
+    } // fim do método ordens
+
+    /**
      * Relacionamento: Um técnico pertence a um usuário do sistema
      * ENTRADA: Nenhuma
      * PROCESSAMENTO: Define relacionamento belongsTo com User
@@ -68,4 +80,16 @@ class Tecnico extends Model
         // Um técnico pertence a um único usuário do sistema (para login)
         return $this->belongsTo(User::class);
     } // fim do método user
+
+    /**
+     * Relacionamento: Um técnico pode ter múltiplos registros no histórico
+     * ENTRADA: Nenhuma
+     * PROCESSAMENTO: Define relacionamento hasMany com HistoricoManutencao
+     * SAÍDA: Coleção de históricos de manutenção do técnico
+     */
+    public function historicos()
+    {
+        // Um técnico pode ter realizado várias manutenções ao longo do tempo
+        return $this->hasMany(HistoricoManutencao::class, 'tecnico_id');
+    } // fim do método historicos
 } // fim da classe Tecnico

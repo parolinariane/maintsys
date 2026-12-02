@@ -8,9 +8,10 @@
  * - Criar nova máquina
  * - Visualizar detalhes e histórico
  * - Editar informações
- * - Deletar máquina
+ * - Deletar máquina (com validações)
  *
  * Funcionalidades especiais:
+ * - Conta de ordens de serviço por máquina
  * - Estatísticas de status (operacional, em manutenção, parada crítica)
  * - Alertas visuais quando status crítico é ativado
  */
@@ -30,7 +31,7 @@ class MaquinaController extends Controller
      * FUNÇÃO: index()
      * ENTRADA: Nenhuma
      * PROCESSAMENTO:
-     *   1. Busca todas as máquinas
+     *   1. Busca todas as máquinas com contagem de ordens
      *   2. Ordena por mais recentes
      *   3. Pagina em 15 registros
      *   4. Calcula estatísticas de status (total, operacional, em manutenção, parada crítica)
@@ -40,9 +41,10 @@ class MaquinaController extends Controller
     public function index()
     {
         // Carrega a lista de máquinas paginada:
+        // withCount('ordens') adiciona coluna virtual 'ordens_count' com o total de O.S. por máquina
         // latest() ordena do mais recente ao mais antigo (campo created_at decrescente)
         // paginate(15) divide o resultado em páginas de 15 registros cada
-        $maquinas = Maquina::latest()->paginate(15);
+        $maquinas = Maquina::withCount('ordens')->latest()->paginate(15);
 
         // Monta array associativo com contagens por status para exibir nos cards de resumo
         $stats = [
@@ -128,17 +130,22 @@ class MaquinaController extends Controller
      * FUNÇÃO: show($id)
      * ENTRADA: $id (string) - ID da máquina
      * PROCESSAMENTO:
-     *   1. Busca máquina pelo ID
+     *   1. Busca máquina pelo ID com eager load de:
+     *      - ordens.tecnico (todas as ordens e técnicos responsáveis)
+     *      - historicos.tecnico (histórico de manutenção com técnicos)
      *   2. Passa para view de detalhes
      * SAÍDA: View com detalhes completos da máquina
      * USO: GET /maquinas/{id}
      */
     public function show(string $id)
     {
+        // Carrega a máquina com seus relacionamentos em uma única consulta (evita o problema N+1):
+        // 'ordens.tecnico' traz todas as ordens de serviço e o técnico responsável por cada uma
+        // 'historicos.tecnico' traz todos os registros do histórico e o técnico de cada intervenção
         // findOrFail retorna automaticamente erro 404 se o ID não existir no banco
-        $maquina = Maquina::findOrFail($id);
+        $maquina = Maquina::with(['ordens.tecnico', 'historicos.tecnico'])->findOrFail($id);
 
-        // Retorna a view de detalhes passando a máquina
+        // Retorna a view de detalhes passando a máquina com relacionamentos carregados
         return view('maquinas.show', compact('maquina'));
     } // fim do método show
 
@@ -229,14 +236,31 @@ class MaquinaController extends Controller
      * ENTRADA: $id (string) - ID da máquina a deletar
      * PROCESSAMENTO:
      *   1. Busca máquina pelo ID
-     *   2. Deleta máquina
-     * SAÍDA: Redirecionamento com mensagem de sucesso
+     *   2. Valida se tem ordens de serviço (se sim, aborta)
+     *   3. Valida se tem históricos (se sim, aborta)
+     *   4. Deleta máquina
+     * SAÍDA: Redirecionamento com mensagem de sucesso ou erro
      * USO: DELETE /maquinas/{id}
+     * NOTAS: Impede deleção se há dados relacionados (integridade)
      */
     public function destroy(string $id)
     {
         // Busca a máquina pelo ID e retorna 404 se não encontrada
         $maquina = Maquina::findOrFail($id);
+
+        // Verifica se existe pelo menos uma ordem de serviço vinculada a esta máquina
+        if ($maquina->ordens()->exists()) {
+            // Retorna para a listagem com mensagem de erro bloqueando a exclusão
+            return redirect()->route('maquinas.index')
+                ->with('error', 'Não é possível excluir: existem Ordens de Serviço vinculadas.');
+        } // fim da verificação de ordens
+
+        // Verifica se existe pelo menos um histórico de manutenção vinculado a esta máquina
+        if ($maquina->historicos()->exists()) {
+            // Retorna para a listagem com mensagem de erro bloqueando a exclusão
+            return redirect()->route('maquinas.index')
+                ->with('error', 'Não é possível excluir: existem históricos vinculados a esta máquina.');
+        } // fim da verificação de históricos
 
         // Remove o registro da máquina do banco de dados
         $maquina->delete();
