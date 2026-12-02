@@ -211,7 +211,7 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                        <tr><th>Número</th><th>Máquina</th><th>Técnico</th><th>Prioridade</th><th>Status</th></tr>
+                        <tr><th>Número</th><th>Máquina / técnico</th><th>Prioridade</th><th>Status</th></tr>
                     </thead>
                     <tbody>
                         @php $podeVerOrdem = $u->hasPermission('ordens.visualizar'); @endphp
@@ -234,14 +234,13 @@
                             {{-- A linha inteira leva aos detalhes da O.S. --}}
                             <tr @if($podeVerOrdem) class="row-link" onclick="window.location.href=this.dataset.href" data-href="{{ route('ordens.show', $ordem->id) }}" @endif>
                                 <td class="cell-code">{{ $ordem->numero }}</td>
-                                <td class="cell-strong">{{ $ordem->maquina->modelo ?? '—' }}</td>
-                                <td class="cell-muted">{{ $ordem->tecnico->nome ?? '—' }}</td>
+                                <td class="cell-strong">{{ $ordem->maquina->modelo ?? '—' }}<span class="cell-sub">{{ $ordem->tecnico->nome ?? 'Sem técnico' }}</span></td>
                                 <td><span class="badge badge-{{ $pc }}">{{ $ordem->prioridade_label }}</span></td>
                                 <td><span class="badge badge-{{ $sc }}">{{ $ordem->status_label }}</span></td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="empty-state">
+                                <td colspan="4" class="empty-state">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
                                     <b>Nenhuma ordem ativa</b>
                                     Não há ordens abertas ou em andamento.

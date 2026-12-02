@@ -118,8 +118,8 @@
         {{-- Cabeçalho da tabela com nomes das colunas --}}
         <thead>
             <tr>
-                <th>#</th><th>Máquina</th><th>Tipo</th><th>Técnico</th><th>O.S. vinculada</th>
-                <th>Início</th><th>Fim</th><th>Parada (h)</th><th>Custo</th>
+                <th>#</th><th>Máquina / técnico</th><th>Tipo</th><th>O.S. vinculada</th>
+                <th>Período</th><th>Parada (h)</th><th>Custo</th>
                 <th style="text-align:right">Ações</th>
             </tr>
         </thead>
@@ -129,28 +129,27 @@
             <tr>
                 {{-- ID interno do registro em fonte discreta --}}
                 <td class="cell-id">{{ $h->id }}</td>
-                {{-- Modelo da máquina em negrito --}}
-                <td class="cell-strong">{{ $h->maquina->modelo ?? '—' }}</td>
+                {{-- Máquina em negrito e, abaixo, o técnico responsável --}}
+                <td class="cell-strong">{{ $h->maquina->modelo ?? '—' }}<span class="cell-sub">{{ $h->tecnico->nome ?? '—' }}</span></td>
                 {{-- Badge de tipo: laranja para corretiva, azul para preventiva --}}
                 <td>
                     <span class="badge {{ $h->tipo === 'corretiva' ? 'badge-orange' : 'badge-blue' }}">{{ ucfirst($h->tipo) }}</span>
                 </td>
-                {{-- Nome do técnico responsável --}}
-                <td class="cell-muted">{{ $h->tecnico->nome ?? '—' }}</td>
                 {{-- Link para a O.S. vinculada; "—" se não houver --}}
                 @if($h->ordem)
                     <td class="cell-code"><a href="{{ route('ordens.show', $h->ordem) }}">{{ $h->ordem->numero }}</a></td>
                 @else
                     <td class="cell-muted">—</td>
                 @endif {{-- fim da verificação de O.S. vinculada --}}
-                {{-- Data/hora de início da manutenção --}}
-                <td class="cell-muted">{{ $h->data_inicio->format('d/m/Y H:i') }}</td>
-                {{-- Data/hora de fim; "—" se ainda não finalizada --}}
-                <td class="cell-muted">{{ $h->data_fim ? $h->data_fim->format('d/m/Y H:i') : '—' }}</td>
+                {{-- Início da manutenção e, abaixo, o fim ("—" se ainda não finalizada) --}}
+                <td class="nowrap">
+                    {{ $h->data_inicio->format('d/m/Y H:i') }}
+                    <span class="cell-sub">até {{ $h->data_fim ? $h->data_fim->format('d/m/Y H:i') : '—' }}</span>
+                </td>
                 {{-- Tempo de parada com 1 decimal; "—" se zero --}}
                 <td class="cell-muted">{{ $h->tempo_parada_horas > 0 ? number_format($h->tempo_parada_horas, 1) : '—' }}</td>
                 {{-- Custo em reais em destaque; "—" se zero --}}
-                <td class="{{ $h->custo > 0 ? 'cell-strong' : 'cell-muted' }}">
+                <td class="nowrap {{ $h->custo > 0 ? 'cell-strong' : 'cell-muted' }}">
                     {{ $h->custo > 0 ? 'R$ '.number_format($h->custo, 2, ',', '.') : '—' }}
                 </td>
                 <td>
@@ -180,7 +179,7 @@
             @empty
             <tr>
                 {{-- Célula única cobrindo todas as colunas com mensagem de lista vazia --}}
-                <td colspan="10" class="empty-state">
+                <td colspan="8" class="empty-state">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>
                     <b>Nenhum registro no histórico</b>
                     Os registros são criados automaticamente ao concluir uma O.S.

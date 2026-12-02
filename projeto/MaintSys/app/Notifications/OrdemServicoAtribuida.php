@@ -28,7 +28,7 @@ class OrdemServicoAtribuida extends Notification
             'ordem_id' => $this->ordem->id,
             'numero' => $this->ordem->numero,
             'titulo' => 'Nova O.S. atribuída',
-            'mensagem' => "Voce recebeu a O.S. {$this->ordem->numero}.",
+            'mensagem' => "Você recebeu a O.S. {$this->ordem->numero}.",
             'maquina' => $maquina?->modelo,
             'numero_serie' => $maquina?->numero_serie,
             'prioridade' => $this->ordem->prioridade,

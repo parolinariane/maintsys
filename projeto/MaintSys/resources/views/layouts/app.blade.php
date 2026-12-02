@@ -430,6 +430,9 @@
         }
         .card { padding: 24px; }
         .table-wrap { overflow-x: auto; }
+        /* Segunda linha pequena dentro de uma célula (ex.: técnico abaixo da máquina) */
+        .cell-sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+        td.nowrap, td .badge { white-space: nowrap; }
 
         table { width: 100%; border-collapse: collapse; }
 
