@@ -22,6 +22,8 @@ class MaintSysApp extends StatelessWidget {
       title: 'MaintSys',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const LoginScreen(),
     );
   }

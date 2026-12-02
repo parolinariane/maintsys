@@ -74,7 +74,7 @@ class _TecnicoFormScreenState extends State<TecnicoFormScreen> {
             content: Text(e.toString().contains('UNIQUE')
                 ? 'Matrícula já cadastrada.'
                 : 'Erro ao salvar: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.redBadge,
           ),
         );
       }
@@ -92,7 +92,12 @@ class _TecnicoFormScreenState extends State<TecnicoFormScreen> {
           children: [
             _campo('Nome completo', _nomeCtrl, obrigatorio: true),
             const SizedBox(height: 14),
-            _campo('Matrícula', _matriculaCtrl, obrigatorio: true),
+            TextFormField(
+              controller: _matriculaCtrl,
+              style: AppTheme.mono(fontSize: 14, color: context.colors.text),
+              decoration: const InputDecoration(labelText: 'Matrícula'),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Campo obrigatório' : null,
+            ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _emailCtrl,
@@ -110,21 +115,31 @@ class _TecnicoFormScreenState extends State<TecnicoFormScreen> {
               decoration: const InputDecoration(labelText: 'Telefone (opcional)'),
             ),
             const SizedBox(height: 14),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Técnico ativo'),
-              value: _ativo,
-              onChanged: (v) => setState(() => _ativo = v),
-              activeThumbColor: AppTheme.kPrimary,
+            Material(
+              color: context.colors.field,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                side: BorderSide(color: context.colors.border),
+              ),
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                title: Text('Técnico ativo',
+                    style: AppTheme.sans(fontSize: 15, color: context.colors.text)),
+                value: _ativo,
+                onChanged: (v) => setState(() => _ativo = v),
+              ),
             ),
             const SizedBox(height: 28),
             ElevatedButton(
               onPressed: _loading ? null : _salvar,
               child: _loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: context.colors.red, strokeWidth: 2),
                     )
                   : Text(_editando ? 'Salvar Alterações' : 'Cadastrar Técnico'),
             ),

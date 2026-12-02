@@ -1,0 +1,69 @@
+name: App mobile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'maintsys_mobile/**'
+      - '.github/workflows/mobile.yml'
+      - '.github/screenshots/capture-mobile.mjs'
+  pull_request:
+    paths:
+      - 'maintsys_mobile/**'
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: maintsys_mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: Análise estática
+        run: flutter analyze --no-fatal-infos
+
+      - name: Testes
+        run: flutter test
+
+      - name: Build web (para as capturas)
+        run: |
+          dart run sqflite_common_ffi_web:setup
+          # O setup baixa um sqlite3.wasm antigo; usa o da mesma versão do pacote sqlite3 resolvido.
+          V=$(awk '/^  sqlite3:/{f=1} f&&/version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)
+          echo "sqlite3 resolvido: $V"
+          curl -fsSL -o web/sqlite3.wasm "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-$V/sqlite3.wasm" \
+            && echo "sqlite3.wasm $V baixado" || echo "mantendo o sqlite3.wasm do setup"
+          flutter build web --release
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Capturas do app
+        working-directory: .github/screenshots
+        run: |
+          npx --yes http-server ../../maintsys_mobile/build/web -p 8080 -s &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8080 && break; sleep 1; done
+          npm init -y > /dev/null
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node capture-mobile.mjs http://127.0.0.1:8080 capturas-app
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-app
+          path: |
+            .github/screenshots/capturas-app/
+            maintsys_mobile/pubspec.lock

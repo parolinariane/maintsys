@@ -65,7 +65,11 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Sair'),
         content: const Text('Deseja encerrar sua sessão?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.muted),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
             onPressed: () {
               AuthService.logout();
@@ -74,7 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 (_) => false,
               );
             },
-            child: const Text('Sair', style: TextStyle(color: AppTheme.kPrimary)),
+            child: Text(
+              'Sair',
+              style: TextStyle(color: ctx.colors.red, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -89,20 +96,29 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = AuthService.currentUser;
+    final c = context.colors;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MaintSys'),
+        // Marca no estilo do web: "Maint" + "Sys" em vermelho.
+        title: Text.rich(
+          TextSpan(
+            children: [
+              const TextSpan(text: 'Maint'),
+              TextSpan(text: 'Sys', style: TextStyle(color: c.red)),
+            ],
+          ),
+        ),
         actions: [
           if (user != null)
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: Row(
                 children: [
-                  Icon(Icons.account_circle, size: 20, color: Colors.white.withOpacity(0.9)),
+                  Icon(Icons.account_circle, size: 20, color: c.muted),
                   const SizedBox(width: 6),
                   Text(
                     user.name,
-                    style: const TextStyle(fontSize: 14, color: Colors.white),
+                    style: AppTheme.sans(fontSize: 14, color: c.text, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(width: 4),
                 ],
@@ -117,61 +133,101 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       drawer: _buildDrawer(user),
       body: IndexedStack(index: _currentIndex, children: _telas),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (i) => setState(() => _currentIndex = i),
-        destinations: _destinos,
-        height: 65,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: c.border)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: (i) => setState(() => _currentIndex = i),
+          destinations: _destinos,
+          height: 65,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        ),
+      ),
+    );
+  }
+
+  /// Cabeçalho do menu no estilo do cartão de usuário da barra lateral do web
+  /// (.user-card): avatar vermelho com a inicial, nome, e-mail e o papel num
+  /// pequeno badge em fonte mono.
+  Widget _buildDrawerHeader(User? user) {
+    final c = context.colors;
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 20),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.border)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c.red,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : '?',
+              style: AppTheme.sans(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user?.name ?? 'Usuário',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.sans(color: c.text, fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                if (user != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    user.email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.sans(color: c.muted, fontSize: 12.5),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: c.redSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      user.roleLabel.toUpperCase(),
+                      style: AppTheme.mono(
+                        color: c.red,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildDrawer(User? user) {
     return Drawer(
+      shape: const RoundedRectangleBorder(),
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          DrawerHeader(
-            decoration: const BoxDecoration(color: AppTheme.kPrimary),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : '?',
-                    style: const TextStyle(color: AppTheme.kPrimary, fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  user?.name ?? 'Usuário',
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-                if (user != null)
-                  Text(
-                    user.email,
-                    style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 12),
-                  ),
-                if (user != null)
-                  Container(
-                    margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      user.roleLabel,
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _buildDrawerHeader(user),
+          const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Meu Perfil'),

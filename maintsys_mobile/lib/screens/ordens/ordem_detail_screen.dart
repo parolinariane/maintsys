@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../models/ordem_servico.dart';
 import '../../services/database_service.dart';
 import '../../widgets/status_badge.dart';
+import '../../theme.dart';
 import 'ordem_form_screen.dart';
 
 class OrdemDetailScreen extends StatefulWidget {
@@ -41,10 +42,15 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
         title: const Text('Cancelar ordem'),
         content: const Text('Confirma o cancelamento desta O.S.?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Não')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.muted),
+            child: const Text('Não'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Cancelar O.S.', style: TextStyle(color: Colors.red)),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.redBadge),
+            child: const Text('Cancelar O.S.'),
           ),
         ],
       ),
@@ -75,15 +81,30 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Concluir Ordem de Serviço',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: ctx.colors.borderHi,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              Text('Concluir Ordem de Serviço',
+                  style: AppTheme.sans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: ctx.colors.text,
+                    letterSpacing: -0.2,
+                  )),
               const SizedBox(height: 16),
               TextField(
                 controller: solucaoCtrl,
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Solução aplicada *',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -91,7 +112,6 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
                 controller: pecasCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Peças utilizadas',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -103,7 +123,6 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Tempo parado (h)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -114,7 +133,6 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Custo (R\$)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -126,7 +144,6 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
                 maxLines: 2,
                 decoration: const InputDecoration(
                   labelText: 'Observações',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 20),
@@ -183,10 +200,15 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
         title: const Text('Excluir ordem'),
         content: const Text('Excluir esta O.S.? Esta ação não pode ser desfeita.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.muted),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.redBadge),
+            child: const Text('Excluir'),
           ),
         ],
       ),
@@ -207,11 +229,18 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(o.numero),
+        title: Text(o.numero, style: AppTheme.mono(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: context.colors.text,
+        )),
         actions: [
           if (!o.isConcluida && !o.isCancelada)
-            IconButton(icon: const Icon(Icons.edit), onPressed: _editar),
-          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _excluir),
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _editar),
+          IconButton(
+            icon: Icon(Icons.delete_outline, color: context.colors.redBadge),
+            onPressed: _excluir,
+          ),
         ],
       ),
       body: ListView(
@@ -220,6 +249,10 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
           _buildStatusCard(o),
           const SizedBox(height: 12),
           _buildDetalhesCard(o),
+          if (o.descricao != null && o.descricao!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _buildDescricaoCard(o),
+          ],
           if (o.solucao != null) ...[
             const SizedBox(height: 12),
             _buildSolucaoCard(o),
@@ -231,31 +264,49 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
     );
   }
 
+  /// Cabeçalho da ficha (web .detail-hero): ícone em fundo vermelho suave,
+  /// número da O.S. em mono e badges de status, prioridade e tipo.
   Widget _buildStatusCard(OrdemServico o) {
+    final c = context.colors;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: c.redSoft,
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+              ),
+              child: Icon(Icons.assignment_outlined, color: c.red, size: 26),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(o.numero,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  Row(
+                      style: AppTheme.mono(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: c.red,
+                      )),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
-                      StatusBadge.tipo(o.tipo),
-                      const SizedBox(width: 6),
+                      StatusBadge.ordem(o.status),
                       StatusBadge.prioridade(o.prioridade),
+                      StatusBadge.tipo(o.tipo),
                     ],
                   ),
                 ],
               ),
             ),
-            StatusBadge.ordem(o.status),
           ],
         ),
       ),
@@ -263,38 +314,33 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
   }
 
   Widget _buildDetalhesCard(OrdemServico o) {
+    final c = context.colors;
     final fmt = DateFormat('dd/MM/yyyy HH:mm');
     final fmtD = DateFormat('dd/MM/yyyy');
     final dataAb = DateTime.tryParse(o.dataAbertura);
     final dataPrev = o.dataPrevista != null ? DateTime.tryParse(o.dataPrevista!) : null;
     final dataCon = o.dataConclusao != null ? DateTime.tryParse(o.dataConclusao!) : null;
 
+    final rows = <Widget>[
+      _info('Máquina', o.maquinaModelo ?? '#${o.maquinaId}'),
+      _info('Técnico', o.tecnicoNome ?? '#${o.tecnicoId}'),
+      if (dataAb != null) _info('Abertura', fmt.format(dataAb), mono: true),
+      if (dataPrev != null) _info('Previsão', fmtD.format(dataPrev), mono: true),
+      if (dataCon != null) _info('Conclusão', fmt.format(dataCon), mono: true),
+    ];
+
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Detalhes',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-            const Divider(height: 16),
-            _info('Máquina', o.maquinaModelo ?? '#${o.maquinaId}',
-                Icons.precision_manufacturing_outlined),
-            _info('Técnico', o.tecnicoNome ?? '#${o.tecnicoId}',
-                Icons.engineering_outlined),
-            if (dataAb != null)
-              _info('Abertura', fmt.format(dataAb), Icons.calendar_today_outlined),
-            if (dataPrev != null)
-              _info('Previsão', fmtD.format(dataPrev), Icons.event_outlined),
-            if (dataCon != null)
-              _info('Conclusão', fmt.format(dataCon), Icons.task_alt_outlined),
-            if (o.descricao != null && o.descricao!.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              const Text('Descrição:',
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
-              const SizedBox(height: 4),
-              Text(o.descricao!, style: const TextStyle(fontSize: 13)),
+            Text('Detalhes'.toUpperCase(), style: AppTheme.sectionLabel(context)),
+            const SizedBox(height: 4),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: c.border),
+              rows[i],
             ],
           ],
         ),
@@ -302,43 +348,69 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
     );
   }
 
-  Widget _buildSolucaoCard(OrdemServico o) {
+  Widget _buildDescricaoCard(OrdemServico o) {
+    final c = context.colors;
     return Card(
       margin: EdgeInsets.zero,
-      color: const Color(0xFFF1F8E9),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.task_alt, color: Color(0xFF2E7D32), size: 18),
-                SizedBox(width: 6),
-                Text('Solução Aplicada',
-                    style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2E7D32))),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(o.solucao!, style: const TextStyle(fontSize: 13)),
+            Text('Descrição'.toUpperCase(), style: AppTheme.sectionLabel(context)),
+            const SizedBox(height: 10),
+            Text(o.descricao!,
+                style: AppTheme.sans(fontSize: 14, color: c.text).copyWith(height: 1.6)),
           ],
         ),
       ),
     );
   }
 
+  /// Card de solução no estilo do web (.card-success): borda e rótulo verdes.
+  Widget _buildSolucaoCard(OrdemServico o) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.soft(c.green),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: c.green.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.task_alt, color: c.green, size: 16),
+              const SizedBox(width: 6),
+              Text('Solução Aplicada'.toUpperCase(),
+                  style: AppTheme.sectionLabel(context).copyWith(color: c.green)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(o.solucao!,
+              style: AppTheme.sans(fontSize: 14, color: c.text).copyWith(height: 1.6)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAcoes(OrdemServico o) {
+    final c = context.colors;
     if (o.isConcluida || o.isCancelada) {
+      final tom = o.isConcluida ? c.green : c.gray;
       return Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8),
+          color: c.soft(tom),
+          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+          border: Border.all(color: tom.withValues(alpha: 0.3)),
         ),
         child: Center(
           child: Text(
             o.isConcluida ? 'Ordem concluída.' : 'Ordem cancelada.',
-            style: TextStyle(color: Colors.grey.shade600),
+            style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.w600, color: tom),
           ),
         ),
       );
@@ -352,52 +424,49 @@ class _OrdemDetailScreenState extends State<OrdemDetailScreen> {
             icon: const Icon(Icons.play_arrow),
             label: const Text('Iniciar Atendimento'),
             onPressed: _iniciar,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1565C0),
-              foregroundColor: Colors.white,
-            ),
           ),
         if (o.isEmAndamento) ...[
           ElevatedButton.icon(
             icon: const Icon(Icons.task_alt),
             label: const Text('Concluir Ordem'),
             onPressed: _concluir,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
-              foregroundColor: Colors.white,
-            ),
           ),
           const SizedBox(height: 8),
         ],
-        if (!o.isCancelada)
+        if (!o.isCancelada) ...[
+          if (o.isAberta) const SizedBox(height: 8),
           OutlinedButton.icon(
-            icon: const Icon(Icons.cancel_outlined, color: Colors.red),
-            label: const Text('Cancelar O.S.', style: TextStyle(color: Colors.red)),
+            icon: const Icon(Icons.cancel_outlined),
+            label: const Text('Cancelar O.S.'),
             onPressed: _cancelar,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.red),
+              foregroundColor: c.redBadge,
+              side: BorderSide(color: c.redBadge.withValues(alpha: 0.5)),
             ),
           ),
+        ],
       ],
     );
   }
 
-  Widget _info(String label, String valor, IconData icon) {
+  /// Linha rótulo/valor da ficha (web .detail-row / .detail-label / .detail-value).
+  Widget _info(String label, String valor, {bool mono = false}) {
+    final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.grey.shade500),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 90,
-            child: Text(label,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-          ),
+          Text(label, style: AppTheme.sans(fontSize: 13, color: c.muted)),
+          const SizedBox(width: 16),
           Expanded(
-            child: Text(valor,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              valor,
+              textAlign: TextAlign.right,
+              style: mono
+                  ? AppTheme.mono(fontSize: 13, fontWeight: FontWeight.w600, color: c.text)
+                  : AppTheme.sans(fontSize: 14, fontWeight: FontWeight.w600, color: c.text),
+            ),
           ),
         ],
       ),

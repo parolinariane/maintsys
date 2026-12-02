@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/maquina.dart';
 import '../../services/database_service.dart';
+import '../../theme.dart';
 
 class MaquinaFormScreen extends StatefulWidget {
   final Maquina? maquina;
@@ -83,7 +84,7 @@ class _MaquinaFormScreenState extends State<MaquinaFormScreen> {
       setState(() => _loading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: context.colors.redBadge),
         );
       }
     }
@@ -100,7 +101,12 @@ class _MaquinaFormScreenState extends State<MaquinaFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _campo('Número de Série', _serieCtrl, obrigatorio: true),
+            TextFormField(
+              controller: _serieCtrl,
+              style: AppTheme.mono(fontSize: 14, color: context.colors.text),
+              decoration: const InputDecoration(labelText: 'Número de Série'),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Campo obrigatório' : null,
+            ),
             const SizedBox(height: 14),
             _campo('Modelo', _modeloCtrl, obrigatorio: true),
             const SizedBox(height: 14),
@@ -121,10 +127,10 @@ class _MaquinaFormScreenState extends State<MaquinaFormScreen> {
             ElevatedButton(
               onPressed: _loading ? null : _salvar,
               child: _loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: context.colors.red, strokeWidth: 2),
                     )
                   : Text(_editando ? 'Salvar Alterações' : 'Cadastrar Máquina'),
             ),
@@ -164,14 +170,18 @@ class _MaquinaFormScreenState extends State<MaquinaFormScreen> {
 
   Widget _buildDataCadastro() {
     return InkWell(
+      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       onTap: _selecionarData,
       child: InputDecorator(
         decoration: const InputDecoration(labelText: 'Data de Cadastro'),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(DateFormat('dd/MM/yyyy').format(_dataCadastro)),
-            const Icon(Icons.calendar_today, size: 18),
+            Text(
+              DateFormat('dd/MM/yyyy').format(_dataCadastro),
+              style: AppTheme.mono(fontSize: 14, color: context.colors.text),
+            ),
+            Icon(Icons.calendar_today_outlined, size: 18, color: context.colors.muted),
           ],
         ),
       ),

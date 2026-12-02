@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../services/database_service.dart';
 import '../../theme.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/status_badge.dart';
 import 'usuario_form_screen.dart';
 import 'usuario_permissions_screen.dart';
 
@@ -50,7 +51,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: AppTheme.kPrimary)),
+            child: Text('Excluir', style: TextStyle(color: ctx.colors.redBadge)),
           ),
         ],
       ),
@@ -59,7 +60,10 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
     await DatabaseService.deleteUser(user.id!);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Usuário "${user.name}" excluído.'), backgroundColor: Colors.green),
+      SnackBar(
+        content: Text('Usuário "${user.name}" excluído.'),
+        backgroundColor: context.colors.green,
+      ),
     );
     _refresh();
   }
@@ -70,7 +74,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
       appBar: AppBar(title: const Text('Usuários')),
       body: RefreshIndicator(
         onRefresh: _refresh,
-        color: AppTheme.kPrimary,
+        color: context.colors.red,
         child: FutureBuilder<List<User>>(
           future: _future,
           builder: (context, snap) {
@@ -88,7 +92,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
               ]);
             }
             return ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.only(top: 8, bottom: 88),
               itemCount: users.length,
               itemBuilder: (_, i) => _UserCard(
                 user: users[i],
@@ -129,62 +133,74 @@ class _UserCard extends StatelessWidget {
     this.onPermissions,
   });
 
-  Color get _roleColor => switch (user.role) {
-        'admin_master' => const Color(0xFFC62828),
-        'admin' => const Color(0xFF1565C0),
-        _ => const Color(0xFF2E7D32),
+  /// Tom do nível, como no web: master em vermelho, admin em laranja,
+  /// usuário comum em azul.
+  BadgeTone get _roleTone => switch (user.role) {
+        'admin_master' => BadgeTone.red,
+        'admin' => BadgeTone.orange,
+        _ => BadgeTone.blue,
       };
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final roleColor = StatusBadge.toneColor(context, _roleTone);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: _roleColor.withOpacity(0.15),
+              radius: 21,
+              backgroundColor: c.soft(roleColor),
               child: Text(
                 user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                style: TextStyle(color: _roleColor, fontWeight: FontWeight.bold),
+                style: AppTheme.sans(
+                  color: roleColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(user.name,
+                      style: AppTheme.sans(
+                        color: c.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      )),
                   const SizedBox(height: 2),
-                  Text(user.email, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: _roleColor.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      user.roleLabel,
-                      style: TextStyle(color: _roleColor, fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                  Text(user.email,
+                      style: AppTheme.sans(fontSize: 12.5, color: c.muted)),
+                  const SizedBox(height: 8),
+                  StatusBadge(label: user.roleLabel, tone: _roleTone),
                 ],
               ),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
+              icon: Icon(Icons.more_vert, color: c.muted),
               onSelected: (v) {
                 if (v == 'edit') onEdit();
                 if (v == 'perm' && onPermissions != null) onPermissions!();
                 if (v == 'del' && onDelete != null) onDelete!();
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit), title: Text('Editar'), dense: true)),
+                const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Editar'), dense: true)),
                 if (onPermissions != null)
                   const PopupMenuItem(value: 'perm', child: ListTile(leading: Icon(Icons.shield_outlined), title: Text('Permissões'), dense: true)),
                 if (onDelete != null)
-                  const PopupMenuItem(value: 'del', child: ListTile(leading: Icon(Icons.delete, color: Colors.red), title: Text('Excluir', style: TextStyle(color: Colors.red)), dense: true)),
+                  PopupMenuItem(
+                    value: 'del',
+                    child: ListTile(
+                      leading: Icon(Icons.delete_outline, color: c.redBadge),
+                      title: Text('Excluir', style: TextStyle(color: c.redBadge)),
+                      dense: true,
+                    ),
+                  ),
               ],
             ),
           ],

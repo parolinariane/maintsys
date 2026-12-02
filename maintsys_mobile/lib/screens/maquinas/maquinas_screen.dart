@@ -59,7 +59,7 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => _reload(),
-              color: AppTheme.kPrimary,
+              color: context.colors.red,
               child: FutureBuilder<List<Maquina>>(
                 future: _future,
                 builder: (context, snap) {
@@ -84,6 +84,7 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
                     );
                   }
                   return ListView.builder(
+                    padding: const EdgeInsets.only(top: 8, bottom: 88),
                     itemCount: lista.length,
                     itemBuilder: (_, i) => _buildItem(lista[i]),
                   );
@@ -97,6 +98,7 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
   }
 
   Widget _buildFiltros() {
+    final c = context.colors;
     const filtros = [
       (null, 'Todas'),
       ('operacional', 'Operacional'),
@@ -105,7 +107,10 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
       ('inativa', 'Inativa'),
     ];
     return Container(
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.border)),
+      ),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -119,11 +124,15 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
                 label: Text(f.$2),
                 selected: isSelected,
                 onSelected: (_) => setState(() => _filtroStatus = f.$1),
-                selectedColor: AppTheme.kPrimary.withOpacity(0.15),
-                checkmarkColor: AppTheme.kPrimary,
-                labelStyle: TextStyle(
-                  color: isSelected ? AppTheme.kPrimary : null,
-                  fontWeight: isSelected ? FontWeight.w600 : null,
+                selectedColor: c.redSoft,
+                checkmarkColor: c.red,
+                side: BorderSide(
+                  color: isSelected ? c.red.withValues(alpha: 0.4) : c.border,
+                ),
+                labelStyle: AppTheme.sans(
+                  fontSize: 13,
+                  color: isSelected ? c.red : c.text,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             );
@@ -134,9 +143,10 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
   }
 
   Widget _buildItem(Maquina m) {
+    final c = context.colors;
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _abrirDetalhe(m),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -146,11 +156,11 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppTheme.kPrimary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: c.redSoft,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.precision_manufacturing,
-                    color: AppTheme.kPrimary, size: 24),
+                child: Icon(Icons.precision_manufacturing_outlined,
+                    color: c.red, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -159,34 +169,42 @@ class _MaquinasScreenState extends State<MaquinasScreen> {
                   children: [
                     Text(
                       m.modelo,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                      style: AppTheme.sans(
+                        color: c.text,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       m.fabricante,
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                      style: AppTheme.sans(color: c.muted, fontSize: 12.5),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined,
-                            size: 13, color: Colors.grey.shade500),
+                        Text(
+                          m.numeroSerie,
+                          style: AppTheme.mono(fontSize: 12, color: c.red),
+                        ),
+                        const SizedBox(width: 10),
+                        Icon(Icons.location_on_outlined, size: 13, color: c.muted),
                         const SizedBox(width: 2),
                         Expanded(
                           child: Text(
                             m.localizacao,
-                            style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                            style: AppTheme.sans(color: c.muted, fontSize: 12),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     StatusBadge.maquina(m.status),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Colors.grey),
+              Icon(Icons.chevron_right, color: c.muted),
             ],
           ),
         ),

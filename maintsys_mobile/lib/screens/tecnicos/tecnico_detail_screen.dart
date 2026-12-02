@@ -48,9 +48,9 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
     final pode = await DatabaseService.canDeleteTecnico(_tecnico!.id!);
     if (!mounted) return;
     if (!pode) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Não é possível excluir: técnico possui ordens vinculadas.'),
-        backgroundColor: Colors.red,
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Não é possível excluir: técnico possui ordens vinculadas.'),
+        backgroundColor: context.colors.redBadge,
       ));
       return;
     }
@@ -63,7 +63,7 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
+            child: Text('Excluir', style: TextStyle(color: ctx.colors.redBadge)),
           ),
         ],
       ),
@@ -79,13 +79,17 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
     if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     if (_tecnico == null) return const Scaffold(body: Center(child: Text('Técnico não encontrado.')));
     final t = _tecnico!;
+    final c = context.colors;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(t.nome, overflow: TextOverflow.ellipsis),
         actions: [
-          IconButton(icon: const Icon(Icons.edit), onPressed: _editar),
-          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _excluir),
+          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _editar),
+          IconButton(
+            icon: Icon(Icons.delete_outline, color: c.redBadge),
+            onPressed: _excluir,
+          ),
         ],
       ),
       body: ListView(
@@ -94,7 +98,7 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -102,87 +106,92 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
                     children: [
                       CircleAvatar(
                         radius: 28,
-                        backgroundColor: AppTheme.kPrimary.withOpacity(0.1),
+                        backgroundColor: c.red,
                         child: Text(
                           t.nome.substring(0, 1).toUpperCase(),
-                          style: const TextStyle(
-                              color: AppTheme.kPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 22),
+                          style: AppTheme.sans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(t.nome,
-                                style: const TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                                style: AppTheme.sans(
+                                  color: c.text,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                )),
+                            const SizedBox(height: 2),
                             Text(t.especialidade,
-                                style:
-                                    TextStyle(color: Colors.grey.shade600, fontSize: 14)),
+                                style: AppTheme.sans(color: c.muted, fontSize: 13)),
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: t.ativo
-                              ? const Color(0xFF2E7D32).withOpacity(0.12)
-                              : Colors.grey.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          t.ativo ? 'Ativo' : 'Inativo',
-                          style: TextStyle(
-                            color: t.ativo ? const Color(0xFF2E7D32) : Colors.grey,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      const SizedBox(width: 8),
+                      StatusBadge(
+                        label: t.ativo ? 'Ativo' : 'Inativo',
+                        tone: t.ativo ? BadgeTone.green : BadgeTone.gray,
+                        fontSize: 12,
                       ),
                     ],
                   ),
-                  const Divider(height: 24),
-                  _info('Matrícula', t.matricula, Icons.badge_outlined),
-                  _info('E-mail', t.email, Icons.email_outlined),
+                  const SizedBox(height: 16),
+                  _info('Matrícula', t.matricula, mono: true),
+                  _info('E-mail', t.email),
                   if (t.telefone != null)
-                    _info('Telefone', t.telefone!, Icons.phone_outlined),
+                    _info('Telefone', t.telefone!),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          const Row(
-            children: [
-              Icon(Icons.assignment, size: 18, color: AppTheme.kPrimary),
-              SizedBox(width: 8),
-              Text('Ordens Vinculadas',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            ],
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text('Ordens Vinculadas'.toUpperCase(),
+                style: AppTheme.sectionLabel(context)),
           ),
-          const SizedBox(height: 8),
           if (_ordens.isEmpty)
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
+                color: c.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+                border: Border.all(color: c.border),
               ),
-              child: const Center(
+              child: Center(
                   child: Text('Nenhuma ordem vinculada.',
-                      style: TextStyle(color: Colors.grey))),
+                      style: AppTheme.sans(color: c.muted, fontSize: 14))),
             )
           else
             ..._ordens.map((o) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  clipBehavior: Clip.antiAlias,
                   child: ListTile(
-                    leading: StatusBadge.ordem(o.status),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                     title: Text(o.numero,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(
-                        '${o.maquinaModelo ?? ''} • ${o.tipoLabel} • ${o.prioridadeLabel}'),
-                    trailing: const Icon(Icons.chevron_right),
+                        style: AppTheme.mono(
+                            fontSize: 13, color: c.red, fontWeight: FontWeight.w600)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                          '${o.maquinaModelo ?? ''} • ${o.tipoLabel} • ${o.prioridadeLabel}',
+                          style: AppTheme.sans(color: c.muted, fontSize: 12.5)),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StatusBadge.ordem(o.status),
+                        const SizedBox(width: 4),
+                        Icon(Icons.chevron_right, color: c.muted),
+                      ],
+                    ),
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -198,21 +207,29 @@ class _TecnicoDetailScreenState extends State<TecnicoDetailScreen> {
     );
   }
 
-  Widget _info(String label, String valor, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+  /// Linha rótulo/valor no estilo do web (.detail-row).
+  Widget _info(String label, String valor, {bool mono = false}) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.border)),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.grey.shade500),
-          const SizedBox(width: 8),
           SizedBox(
-            width: 90,
-            child: Text(label,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+            width: 100,
+            child: Text(label, style: AppTheme.sans(color: c.muted, fontSize: 13)),
           ),
           Expanded(
-            child: Text(valor,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              valor,
+              textAlign: TextAlign.right,
+              style: mono
+                  ? AppTheme.mono(fontSize: 13, color: c.red, fontWeight: FontWeight.w600)
+                  : AppTheme.sans(color: c.text, fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

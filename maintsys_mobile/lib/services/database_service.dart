@@ -18,7 +18,8 @@ class DatabaseService {
   }
 
   static Future<Database> _init() async {
-    final path = join(await getDatabasesPath(), 'maintsys.db');
+    // No navegador (build web) não existe pasta de bancos: usa só o nome do arquivo.
+    final path = kIsWeb ? 'maintsys.db' : join(await getDatabasesPath(), 'maintsys.db');
     return openDatabase(
       path,
       version: 2,

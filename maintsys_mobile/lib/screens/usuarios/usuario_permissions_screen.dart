@@ -53,7 +53,10 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
     });
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Permissões individuais salvas.'), backgroundColor: Colors.green),
+      SnackBar(
+        content: const Text('Permissões individuais salvas.'),
+        backgroundColor: context.colors.green,
+      ),
     );
   }
 
@@ -69,7 +72,7 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Restaurar', style: TextStyle(color: AppTheme.kPrimary)),
+            child: Text('Restaurar', style: TextStyle(color: ctx.colors.red)),
           ),
         ],
       ),
@@ -99,27 +102,27 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: _hasIndividual ? Colors.amber.shade50 : Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(8),
+                    color: context.colors.soft(_bannerColor(context)),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     border: Border.all(
-                      color: _hasIndividual ? Colors.amber.shade300 : Colors.blue.shade200,
+                      color: _bannerColor(context).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         _hasIndividual ? Icons.person_pin : Icons.group,
-                        color: _hasIndividual ? Colors.amber.shade800 : Colors.blue.shade700,
+                        color: _bannerColor(context),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           _hasIndividual
                               ? 'Este usuário possui configuração individual. Marcações abaixo são exclusivas dele.'
                               : 'Este usuário usa as permissões padrão do role "${widget.user.roleLabel}". Ao salvar, será criada uma configuração individual.',
-                          style: const TextStyle(fontSize: 12),
+                          style: AppTheme.sans(fontSize: 12.5, color: context.colors.text),
                         ),
                       ),
                     ],
@@ -131,7 +134,7 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
                 ElevatedButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: _saving
-                      ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      ? SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: context.colors.red, strokeWidth: 2))
                       : const Icon(Icons.save),
                   label: const Text('Salvar Permissões'),
                 ),
@@ -147,15 +150,30 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
     final allSelected = perms.every((p) => _selected.contains(p.id));
     final someSelected = perms.any((p) => _selected.contains(p.id));
 
+    final c = context.colors;
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         initiallyExpanded: true,
-        leading: Icon(_moduloIcon(modulo), color: AppTheme.kPrimary),
-        title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        shape: const Border(),
+        collapsedShape: const Border(),
+        iconColor: c.muted,
+        collapsedIconColor: c.muted,
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: c.redSoft,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+          ),
+          child: Icon(_moduloIcon(modulo), color: c.red, size: 20),
+        ),
+        title: Text(label,
+            style: AppTheme.sans(color: c.text, fontWeight: FontWeight.w600, fontSize: 15)),
         subtitle: Text(
           '${perms.where((p) => _selected.contains(p.id)).length} de ${perms.length} selecionadas',
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+          style: AppTheme.mono(fontSize: 11, color: c.muted),
         ),
         trailing: Checkbox(
           value: allSelected,
@@ -169,7 +187,7 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
               }
             });
           },
-          activeColor: someSelected ? AppTheme.kPrimary : null,
+          activeColor: someSelected ? c.red : null,
         ),
         children: perms
             .map((p) => CheckboxListTile(
@@ -183,8 +201,8 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
                       }
                     });
                   },
-                  title: Text(p.descricao),
-                  subtitle: Text(p.name, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                  title: Text(p.descricao, style: AppTheme.sans(color: c.text, fontSize: 14)),
+                  subtitle: Text(p.name, style: AppTheme.mono(fontSize: 11, color: c.muted)),
                   dense: true,
                   controlAffinity: ListTileControlAffinity.leading,
                 ))
@@ -192,6 +210,10 @@ class _UsuarioPermissionsScreenState extends State<UsuarioPermissionsScreen> {
       ),
     );
   }
+
+  /// Aviso amarelo para configuração individual, azul para padrão do role.
+  Color _bannerColor(BuildContext context) =>
+      _hasIndividual ? context.colors.yellow : context.colors.blue;
 
   IconData _moduloIcon(String modulo) => switch (modulo) {
         'maquinas' => Icons.precision_manufacturing,

@@ -55,7 +55,7 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () async => _reload(),
-        color: AppTheme.kPrimary,
+        color: context.colors.red,
         child: FutureBuilder<List<HistoricoManutencao>>(
           future: _future,
           builder: (context, snap) {
@@ -72,6 +72,7 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
               );
             }
             return ListView.builder(
+              padding: const EdgeInsets.only(top: 10, bottom: 88),
               itemCount: lista.length,
               itemBuilder: (_, i) => _buildItem(lista[i]),
             );
@@ -82,16 +83,20 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
   }
 
   Widget _buildItem(HistoricoManutencao h) {
+    final c = context.colors;
     final fmt = DateFormat('dd/MM/yyyy');
     final dataInicio = h.dataInicio != null ? DateTime.tryParse(h.dataInicio!) : null;
     final dataFim = h.dataFim != null ? DateTime.tryParse(h.dataFim!) : null;
+    // Mesmo tom do badge de tipo: preventiva = azul, corretiva = laranja.
+    final tom = h.tipo == 'preventiva' ? c.blue : c.orange;
+    final dataStyle = AppTheme.mono(fontSize: 11.5, color: c.muted);
 
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _abrirDetalhe(h),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -101,17 +106,13 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: h.tipo == 'preventiva'
-                          ? const Color(0xFF1565C0).withOpacity(0.1)
-                          : const Color(0xFFE65100).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      color: c.soft(tom),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     ),
                     child: Icon(
                       h.tipo == 'preventiva' ? Icons.shield_outlined : Icons.build_outlined,
-                      color: h.tipo == 'preventiva'
-                          ? const Color(0xFF1565C0)
-                          : const Color(0xFFE65100),
-                      size: 22,
+                      color: tom,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -121,67 +122,77 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
                       children: [
                         Text(
                           h.maquinaModelo ?? 'Máquina #${h.maquinaId}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 14),
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.sans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            color: c.text,
+                          ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           h.tecnicoNome ?? 'Técnico #${h.tecnicoId}',
-                          style: TextStyle(
-                              color: Colors.grey.shade600, fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.sans(color: c.muted, fontSize: 12.5),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   StatusBadge.tipo(h.tipo),
                 ],
               ),
               if (h.descricao != null && h.descricao!.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   h.descricao!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                  style: AppTheme.sans(color: c.muted, fontSize: 13),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              Divider(height: 1, color: c.border),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   if (dataInicio != null) ...[
-                    Icon(Icons.calendar_today, size: 12, color: Colors.grey.shade500),
-                    const SizedBox(width: 4),
-                    Text(
-                      fmt.format(dataInicio),
-                      style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-                    ),
+                    Icon(Icons.calendar_today_outlined, size: 12, color: c.muted),
+                    const SizedBox(width: 5),
+                    Text(fmt.format(dataInicio), style: dataStyle),
                     if (dataFim != null) ...[
-                      Text(' → ', style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
-                      Text(
-                        fmt.format(dataFim),
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-                      ),
+                      Text(' → ', style: dataStyle),
+                      Text(fmt.format(dataFim), style: dataStyle),
                     ],
                   ],
                   const Spacer(),
                   if (h.custo != null)
                     Text(
                       'R\$ ${h.custo!.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                          color: Color(0xFF2E7D32)),
+                      style: AppTheme.mono(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: c.text,
+                      ),
                     ),
                 ],
               ),
               if (h.ordemNumero != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Row(
                   children: [
-                    Icon(Icons.assignment_outlined, size: 12, color: Colors.grey.shade400),
-                    const SizedBox(width: 4),
-                    Text(
-                      'O.S.: ${h.ordemNumero}',
-                      style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                    Icon(Icons.assignment_outlined, size: 12, color: c.muted),
+                    const SizedBox(width: 5),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: 'O.S.: ', style: AppTheme.sans(fontSize: 11.5, color: c.muted)),
+                          TextSpan(
+                            text: h.ordemNumero!,
+                            style: AppTheme.mono(fontSize: 11.5, color: c.red, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

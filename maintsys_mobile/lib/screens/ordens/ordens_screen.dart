@@ -60,7 +60,7 @@ class _OrdensScreenState extends State<OrdensScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => _reload(),
-              color: AppTheme.kPrimary,
+              color: context.colors.red,
               child: FutureBuilder<List<OrdemServico>>(
                 future: _future,
                 builder: (context, snap) {
@@ -79,6 +79,7 @@ class _OrdensScreenState extends State<OrdensScreen> {
                     );
                   }
                   return ListView.builder(
+                    padding: const EdgeInsets.only(top: 10, bottom: 88),
                     itemCount: lista.length,
                     itemBuilder: (_, i) => _buildItem(lista[i]),
                   );
@@ -92,6 +93,7 @@ class _OrdensScreenState extends State<OrdensScreen> {
   }
 
   Widget _buildFiltros() {
+    final c = context.colors;
     const filtros = [
       (null, 'Todas'),
       ('aberta', 'Abertas'),
@@ -100,8 +102,11 @@ class _OrdensScreenState extends State<OrdensScreen> {
       ('cancelada', 'Canceladas'),
     ];
     return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.border)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -117,11 +122,16 @@ class _OrdensScreenState extends State<OrdensScreen> {
                   _filtroStatus = f.$1;
                   _load();
                 }),
-                selectedColor: AppTheme.kPrimary.withOpacity(0.15),
-                checkmarkColor: AppTheme.kPrimary,
-                labelStyle: TextStyle(
-                  color: isSelected ? AppTheme.kPrimary : null,
-                  fontWeight: isSelected ? FontWeight.w600 : null,
+                backgroundColor: c.surface,
+                selectedColor: c.redSoft,
+                checkmarkColor: c.red,
+                side: BorderSide(
+                  color: isSelected ? c.red.withValues(alpha: 0.35) : c.border,
+                ),
+                labelStyle: AppTheme.sans(
+                  fontSize: 13,
+                  color: isSelected ? c.red : c.text,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             );
@@ -132,59 +142,62 @@ class _OrdensScreenState extends State<OrdensScreen> {
   }
 
   Widget _buildItem(OrdemServico o) {
+    final c = context.colors;
     final fmt = DateFormat('dd/MM/yyyy');
     final dataAb = DateTime.tryParse(o.dataAbertura);
 
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _abrirDetalhe(o),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Número da O.S. em mono vermelho (web .cell-code) + status
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       o.numero,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: AppTheme.mono(
+                        fontSize: 12.5,
+                        color: c.red,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   StatusBadge.ordem(o.status),
                 ],
               ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Icon(Icons.precision_manufacturing_outlined,
-                      size: 14, color: Colors.grey.shade500),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      o.maquinaModelo ?? 'Máquina #${o.maquinaId}',
-                      style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 10),
+              // Máquina em destaque com o técnico abaixo (web .cell-sub)
+              Text(
+                o.maquinaModelo ?? 'Máquina #${o.maquinaId}',
+                style: AppTheme.sans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: c.text,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 3),
-              Row(
-                children: [
-                  Icon(Icons.engineering_outlined, size: 14, color: Colors.grey.shade500),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      o.tecnicoNome ?? 'Técnico #${o.tecnicoId}',
-                      style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 2),
+              Text(
+                o.tecnicoNome ?? 'Técnico #${o.tecnicoId}',
+                style: AppTheme.sans(fontSize: 12.5, color: c.muted),
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
+              if (o.descricao != null && o.descricao!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  o.descricao!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.sans(fontSize: 13, color: c.muted),
+                ),
+              ],
+              const SizedBox(height: 12),
               Row(
                 children: [
                   StatusBadge.tipo(o.tipo),
@@ -194,19 +207,10 @@ class _OrdensScreenState extends State<OrdensScreen> {
                   if (dataAb != null)
                     Text(
                       fmt.format(dataAb),
-                      style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                      style: AppTheme.mono(fontSize: 11.5, color: c.muted),
                     ),
                 ],
               ),
-              if (o.descricao != null && o.descricao!.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  o.descricao!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                ),
-              ],
             ],
           ),
         ),

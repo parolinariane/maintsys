@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/tecnico.dart';
 import '../../services/database_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/status_badge.dart';
 import '../../theme.dart';
 import 'tecnico_form_screen.dart';
 import 'tecnico_detail_screen.dart';
@@ -47,6 +48,7 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () => _abrirFormulario(),
@@ -55,16 +57,19 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
       body: Column(
         children: [
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border(bottom: BorderSide(color: c.border)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
               children: [
-                const Text('Somente ativos'),
+                Text('Somente ativos',
+                    style: AppTheme.sans(fontSize: 14, color: c.text, fontWeight: FontWeight.w500)),
                 const Spacer(),
                 Switch(
                   value: _apenasAtivos,
                   onChanged: (v) => setState(() => _apenasAtivos = v),
-                  activeThumbColor: AppTheme.kPrimary,
                 ),
               ],
             ),
@@ -72,7 +77,7 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => _reload(),
-              color: AppTheme.kPrimary,
+              color: c.red,
               child: FutureBuilder<List<Tecnico>>(
                 future: _future,
                 builder: (context, snap) {
@@ -90,6 +95,7 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
                     );
                   }
                   return ListView.builder(
+                    padding: const EdgeInsets.only(top: 8, bottom: 88),
                     itemCount: lista.length,
                     itemBuilder: (_, i) => _buildItem(lista[i]),
                   );
@@ -103,23 +109,24 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
   }
 
   Widget _buildItem(Tecnico t) {
+    final c = context.colors;
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _abrirDetalhe(t),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               CircleAvatar(
-                radius: 24,
-                backgroundColor: AppTheme.kPrimary.withOpacity(0.1),
+                radius: 22,
+                backgroundColor: c.red,
                 child: Text(
                   t.nome.substring(0, 1).toUpperCase(),
-                  style: const TextStyle(
-                    color: AppTheme.kPrimary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                  style: AppTheme.sans(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
                   ),
                 ),
               ),
@@ -129,33 +136,36 @@ class _TecnicosScreenState extends State<TecnicosScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(t.nome,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                        style: AppTheme.sans(
+                          color: c.text,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        )),
+                    const SizedBox(height: 2),
                     Text(t.especialidade,
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-                    Text('Matrícula: ${t.matricula}',
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                        style: AppTheme.sans(color: c.muted, fontSize: 12.5)),
+                    const SizedBox(height: 2),
+                    Text.rich(
+                      TextSpan(
+                        text: 'Matrícula: ',
+                        style: AppTheme.sans(color: c.muted, fontSize: 12),
+                        children: [
+                          TextSpan(
+                            text: t.matricula,
+                            style: AppTheme.mono(fontSize: 12, color: c.red),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: t.ativo
-                      ? const Color(0xFF2E7D32).withOpacity(0.12)
-                      : Colors.grey.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  t.ativo ? 'Ativo' : 'Inativo',
-                  style: TextStyle(
-                    color: t.ativo ? const Color(0xFF2E7D32) : Colors.grey,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              StatusBadge(
+                label: t.ativo ? 'Ativo' : 'Inativo',
+                tone: t.ativo ? BadgeTone.green : BadgeTone.gray,
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, color: Colors.grey),
+              Icon(Icons.chevron_right, color: c.muted),
             ],
           ),
         ),
