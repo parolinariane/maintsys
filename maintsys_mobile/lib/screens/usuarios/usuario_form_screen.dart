@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/user.dart';
 import '../../services/database_service.dart';
+import '../../theme.dart';
 
 class UsuarioFormScreen extends StatefulWidget {
   final User? user;
@@ -52,7 +53,10 @@ class _UsuarioFormScreenState extends State<UsuarioFormScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-mail já está em uso.'), backgroundColor: Colors.red),
+        SnackBar(
+          content: const Text('E-mail já está em uso.'),
+          backgroundColor: context.colors.redBadge,
+        ),
       );
       return;
     }
@@ -80,7 +84,7 @@ class _UsuarioFormScreenState extends State<UsuarioFormScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(_isEdit ? 'Usuário atualizado.' : 'Usuário criado.'),
-        backgroundColor: Colors.green,
+        backgroundColor: context.colors.green,
       ),
     );
     Navigator.pop(context, true);
@@ -150,7 +154,7 @@ class _UsuarioFormScreenState extends State<UsuarioFormScreen> {
               ElevatedButton.icon(
                 onPressed: _saving ? null : _save,
                 icon: _saving
-                    ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    ? SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: context.colors.red, strokeWidth: 2))
                     : const Icon(Icons.save),
                 label: Text(_isEdit ? 'Salvar Alterações' : 'Criar Usuário'),
               ),

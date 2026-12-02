@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../models/historico_manutencao.dart';
 import '../../services/database_service.dart';
 import '../../widgets/status_badge.dart';
+import '../../theme.dart';
 
 class HistoricoDetailScreen extends StatefulWidget {
   final int historicoId;
@@ -37,11 +38,13 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.muted),
             child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.redBadge),
+            child: const Text('Excluir'),
           ),
         ],
       ),
@@ -58,16 +61,33 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
     if (_historico == null) {
       return const Scaffold(body: Center(child: Text('Registro não encontrado.')));
     }
+    final c = context.colors;
     final h = _historico!;
     final fmt = DateFormat('dd/MM/yyyy HH:mm');
     final dataInicio = h.dataInicio != null ? DateTime.tryParse(h.dataInicio!) : null;
     final dataFim = h.dataFim != null ? DateTime.tryParse(h.dataFim!) : null;
+    // Mesmo tom do badge de tipo: preventiva = azul, corretiva = laranja.
+    final tom = h.tipo == 'preventiva' ? c.blue : c.orange;
+
+    final rows = <Widget>[
+      if (h.ordemNumero != null)
+        _info('O.S. Vinculada', h.ordemNumero!, mono: true, cor: c.red),
+      if (dataInicio != null) _info('Início', fmt.format(dataInicio), mono: true),
+      if (dataFim != null) _info('Fim', fmt.format(dataFim), mono: true),
+      if (h.tempoParadaHoras != null)
+        _info('Tempo parado', '${h.tempoParadaHoras!.toStringAsFixed(1)}h', mono: true),
+      if (h.custo != null)
+        _info('Custo total', 'R\$ ${h.custo!.toStringAsFixed(2)}', mono: true),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Histórico de Manutenção'),
         actions: [
-          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _excluir),
+          IconButton(
+            icon: Icon(Icons.delete_outline, color: c.redBadge),
+            onPressed: _excluir,
+          ),
         ],
       ),
       body: ListView(
@@ -76,28 +96,25 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, rows.isEmpty ? 16 : 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Cabeçalho da ficha (web .detail-hero)
                   Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 52,
+                        height: 52,
                         decoration: BoxDecoration(
-                          color: h.tipo == 'preventiva'
-                              ? const Color(0xFF1565C0).withOpacity(0.1)
-                              : const Color(0xFFE65100).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
+                          color: c.soft(tom),
+                          borderRadius: BorderRadius.circular(AppTheme.radius),
                         ),
                         child: Icon(
                           h.tipo == 'preventiva'
                               ? Icons.shield_outlined
                               : Icons.build_outlined,
-                          color: h.tipo == 'preventiva'
-                              ? const Color(0xFF1565C0)
-                              : const Color(0xFFE65100),
+                          color: tom,
                           size: 26,
                         ),
                       ),
@@ -107,29 +124,30 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(h.maquinaModelo ?? 'Máquina #${h.maquinaId}',
-                                style: const TextStyle(
-                                    fontSize: 17, fontWeight: FontWeight.bold)),
+                                style: AppTheme.sans(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.text,
+                                  letterSpacing: -0.2,
+                                )),
+                            const SizedBox(height: 2),
                             Text(h.tecnicoNome ?? 'Técnico #${h.tecnicoId}',
-                                style: TextStyle(color: Colors.grey.shade600)),
+                                style: AppTheme.sans(fontSize: 13, color: c.muted)),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       StatusBadge.tipo(h.tipo),
                     ],
                   ),
-                  const Divider(height: 20),
-                  if (h.ordemNumero != null)
-                    _info('O.S. Vinculada', h.ordemNumero!, Icons.assignment_outlined),
-                  if (dataInicio != null)
-                    _info('Início', fmt.format(dataInicio), Icons.play_circle_outlined),
-                  if (dataFim != null)
-                    _info('Fim', fmt.format(dataFim), Icons.stop_circle_outlined),
-                  if (h.tempoParadaHoras != null)
-                    _info('Tempo parado', '${h.tempoParadaHoras!.toStringAsFixed(1)}h',
-                        Icons.timer_outlined),
-                  if (h.custo != null)
-                    _info('Custo total', 'R\$ ${h.custo!.toStringAsFixed(2)}',
-                        Icons.attach_money),
+                  if (rows.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Divider(height: 1, color: c.border),
+                    for (var i = 0; i < rows.length; i++) ...[
+                      if (i > 0) Divider(height: 1, color: c.border),
+                      rows[i],
+                    ],
+                  ],
                 ],
               ),
             ),
@@ -140,8 +158,7 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
           ],
           if (h.solucao != null && h.solucao!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildSecao('Solução Aplicada', h.solucao!, Icons.task_alt,
-                cor: const Color(0xFF2E7D32), bg: const Color(0xFFF1F8E9)),
+            _buildSecao('Solução Aplicada', h.solucao!, Icons.task_alt, tom: c.green),
           ],
           if (h.pecasUtilizadas != null && h.pecasUtilizadas!.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -157,56 +174,59 @@ class _HistoricoDetailScreenState extends State<HistoricoDetailScreen> {
     );
   }
 
-  Widget _info(String label, String valor, IconData icon) {
+  /// Linha rótulo/valor da ficha (web .detail-row / .detail-label / .detail-value).
+  Widget _info(String label, String valor, {bool mono = false, Color? cor}) {
+    final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.grey.shade500),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 100,
-            child: Text(label,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-          ),
+          Text(label, style: AppTheme.sans(fontSize: 13, color: c.muted)),
+          const SizedBox(width: 16),
           Expanded(
-            child: Text(valor,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              valor,
+              textAlign: TextAlign.right,
+              style: mono
+                  ? AppTheme.mono(fontSize: 13, fontWeight: FontWeight.w600, color: cor ?? c.text)
+                  : AppTheme.sans(fontSize: 14, fontWeight: FontWeight.w600, color: cor ?? c.text),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSecao(String titulo, String conteudo, IconData icon,
-      {Color? cor, Color? bg}) {
-    return Card(
-      margin: EdgeInsets.zero,
-      color: bg,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: cor ?? Colors.grey.shade600),
-                const SizedBox(width: 6),
-                Text(
-                  titulo,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: cor ?? Colors.grey.shade700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(conteudo, style: const TextStyle(fontSize: 13)),
-          ],
-        ),
+  /// Seção de texto com rótulo mono em maiúsculas (web .section-label).
+  /// Com [tom], vira um destaque tingido (web .card-success / .form-callout).
+  Widget _buildSecao(String titulo, String conteudo, IconData icon, {Color? tom}) {
+    final c = context.colors;
+    final labelColor = tom ?? c.muted;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: tom != null ? c.soft(tom) : c.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: tom != null ? tom.withValues(alpha: 0.45) : c.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: labelColor),
+              const SizedBox(width: 6),
+              Text(
+                titulo.toUpperCase(),
+                style: AppTheme.sectionLabel(context).copyWith(color: labelColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(conteudo,
+              style: AppTheme.sans(fontSize: 14, color: c.text).copyWith(height: 1.6)),
+        ],
       ),
     );
   }

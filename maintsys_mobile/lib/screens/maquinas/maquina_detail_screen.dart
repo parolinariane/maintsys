@@ -48,9 +48,9 @@ class _MaquinaDetailScreenState extends State<MaquinaDetailScreen> {
     final pode = await DatabaseService.canDeleteMaquina(_maquina!.id!);
     if (!mounted) return;
     if (!pode) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Não é possível excluir: máquina possui ordens vinculadas.'),
-        backgroundColor: Colors.red,
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Não é possível excluir: máquina possui ordens vinculadas.'),
+        backgroundColor: context.colors.redBadge,
       ));
       return;
     }
@@ -63,7 +63,7 @@ class _MaquinaDetailScreenState extends State<MaquinaDetailScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: Colors.red)),
+            child: Text('Excluir', style: TextStyle(color: ctx.colors.redBadge)),
           ),
         ],
       ),
@@ -87,15 +87,18 @@ class _MaquinaDetailScreenState extends State<MaquinaDetailScreen> {
       appBar: AppBar(
         title: Text(m.modelo, overflow: TextOverflow.ellipsis),
         actions: [
-          IconButton(icon: const Icon(Icons.edit), onPressed: _editar),
-          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _excluir),
+          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _editar),
+          IconButton(
+            icon: Icon(Icons.delete_outline, color: context.colors.redBadge),
+            onPressed: _excluir,
+          ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _buildInfoCard(m),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           _buildOrdensSection(),
         ],
       ),
@@ -103,72 +106,86 @@ class _MaquinaDetailScreenState extends State<MaquinaDetailScreen> {
   }
 
   Widget _buildInfoCard(Maquina m) {
+    final c = context.colors;
     final fmt = DateFormat('dd/MM/yyyy');
     final dataCad = DateTime.tryParse(m.dataCadastro);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
-                    color: AppTheme.kPrimary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: c.redSoft,
+                    borderRadius: BorderRadius.circular(AppTheme.radius),
                   ),
-                  child: const Icon(Icons.precision_manufacturing,
-                      color: AppTheme.kPrimary, size: 28),
+                  child: Icon(Icons.precision_manufacturing_outlined,
+                      color: c.red, size: 26),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(m.modelo,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          style: AppTheme.sans(
+                            color: c.text,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          )),
+                      const SizedBox(height: 2),
                       Text(m.fabricante,
-                          style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
+                          style: AppTheme.sans(color: c.muted, fontSize: 13)),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 StatusBadge.maquina(m.status),
               ],
             ),
-            const Divider(height: 24),
-            _info('Nº de Série', m.numeroSerie, Icons.qr_code),
-            _info('Localização', m.localizacao, Icons.location_on_outlined),
+            const SizedBox(height: 16),
+            _info('Nº de Série', m.numeroSerie, mono: true),
+            _info('Localização', m.localizacao),
             _info('Cadastro',
-                dataCad != null ? fmt.format(dataCad) : m.dataCadastro,
-                Icons.calendar_today_outlined),
+                dataCad != null ? fmt.format(dataCad) : m.dataCadastro),
             if (m.descricao != null && m.descricao!.isNotEmpty)
-              _info('Descrição', m.descricao!, Icons.description_outlined),
+              _info('Descrição', m.descricao!),
           ],
         ),
       ),
     );
   }
 
-  Widget _info(String label, String valor, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+  /// Linha rótulo/valor no estilo do web (.detail-row).
+  Widget _info(String label, String valor, {bool mono = false}) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.border)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.grey.shade500),
-          const SizedBox(width: 8),
           SizedBox(
-            width: 100,
-            child: Text(label,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+            width: 110,
+            child: Text(label, style: AppTheme.sans(color: c.muted, fontSize: 13)),
           ),
           Expanded(
-            child: Text(valor,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              valor,
+              textAlign: TextAlign.right,
+              style: mono
+                  ? AppTheme.mono(fontSize: 13, color: c.red, fontWeight: FontWeight.w600)
+                  : AppTheme.sans(color: c.text, fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -176,38 +193,50 @@ class _MaquinaDetailScreenState extends State<MaquinaDetailScreen> {
   }
 
   Widget _buildOrdensSection() {
+    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
-          children: [
-            Icon(Icons.assignment, size: 18, color: AppTheme.kPrimary),
-            SizedBox(width: 8),
-            Text('Ordens de Serviço',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          ],
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Text('Ordens de Serviço'.toUpperCase(),
+              style: AppTheme.sectionLabel(context)),
         ),
-        const SizedBox(height: 8),
         if (_ordens.isEmpty)
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              color: c.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              border: Border.all(color: c.border),
             ),
-            child: const Center(
+            child: Center(
               child: Text('Nenhuma ordem vinculada.',
-                  style: TextStyle(color: Colors.grey)),
+                  style: AppTheme.sans(color: c.muted, fontSize: 14)),
             ),
           )
         else
           ..._ordens.map((o) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: StatusBadge.ordem(o.status),
-                  title: Text(o.numero, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${o.tipoLabel} • ${o.prioridadeLabel}'),
-                  trailing: const Icon(Icons.chevron_right),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  title: Text(o.numero,
+                      style: AppTheme.mono(
+                          fontSize: 13, color: c.red, fontWeight: FontWeight.w600)),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text('${o.tipoLabel} • ${o.prioridadeLabel}',
+                        style: AppTheme.sans(color: c.muted, fontSize: 12.5)),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      StatusBadge.ordem(o.status),
+                      const SizedBox(width: 4),
+                      Icon(Icons.chevron_right, color: c.muted),
+                    ],
+                  ),
                   onTap: () async {
                     await Navigator.push(
                       context,

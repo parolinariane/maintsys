@@ -4,6 +4,7 @@ import '../../models/maquina.dart';
 import '../../models/tecnico.dart';
 import '../../models/ordem_servico.dart';
 import '../../services/database_service.dart';
+import '../../theme.dart';
 
 class OrdemFormScreen extends StatefulWidget {
   final OrdemServico? ordem;
@@ -117,7 +118,7 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
       setState(() => _loading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Erro: $e'), backgroundColor: context.colors.redBadge),
         );
       }
     }
@@ -170,6 +171,7 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
             ),
             const SizedBox(height: 14),
             InkWell(
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               onTap: _selecionarData,
               child: InputDecorator(
                 decoration: const InputDecoration(labelText: 'Data prevista (opcional)'),
@@ -178,16 +180,19 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
                   children: [
                     Text(_dataPrevista != null
                         ? DateFormat('dd/MM/yyyy').format(_dataPrevista!)
-                        : 'Selecionar data'),
+                        : 'Selecionar data',
+                        style: _dataPrevista != null
+                            ? AppTheme.mono(fontSize: 14, color: context.colors.text)
+                            : AppTheme.sans(fontSize: 14, color: context.colors.muted)),
                     Row(
                       children: [
                         if (_dataPrevista != null)
                           GestureDetector(
                             onTap: () => setState(() => _dataPrevista = null),
-                            child: const Icon(Icons.clear, size: 18, color: Colors.grey),
+                            child: Icon(Icons.clear, size: 18, color: context.colors.muted),
                           ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.calendar_today, size: 18),
+                        Icon(Icons.calendar_today_outlined, size: 18, color: context.colors.muted),
                       ],
                     ),
                   ],
@@ -198,10 +203,10 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
             ElevatedButton(
               onPressed: _loading ? null : _salvar,
               child: _loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: context.colors.muted, strokeWidth: 2),
                     )
                   : Text(_editando ? 'Salvar Alterações' : 'Abrir Ordem de Serviço'),
             ),
@@ -213,9 +218,9 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
 
   Widget _buildDropdownMaquina() {
     if (_maquinas.isEmpty) {
-      return const InputDecorator(
-        decoration: InputDecoration(labelText: 'Máquina'),
-        child: Text('Carregando...', style: TextStyle(color: Colors.grey)),
+      return InputDecorator(
+        decoration: const InputDecoration(labelText: 'Máquina'),
+        child: Text('Carregando...', style: TextStyle(color: context.colors.muted)),
       );
     }
     return DropdownButtonFormField<int>(
@@ -235,9 +240,9 @@ class _OrdemFormScreenState extends State<OrdemFormScreen> {
 
   Widget _buildDropdownTecnico() {
     if (_tecnicos.isEmpty) {
-      return const InputDecorator(
-        decoration: InputDecoration(labelText: 'Técnico Responsável'),
-        child: Text('Carregando...', style: TextStyle(color: Colors.grey)),
+      return InputDecorator(
+        decoration: const InputDecoration(labelText: 'Técnico Responsável'),
+        child: Text('Carregando...', style: TextStyle(color: context.colors.muted)),
       );
     }
     return DropdownButtonFormField<int>(

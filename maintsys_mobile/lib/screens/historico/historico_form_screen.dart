@@ -4,6 +4,7 @@ import '../../models/maquina.dart';
 import '../../models/tecnico.dart';
 import '../../models/historico_manutencao.dart';
 import '../../services/database_service.dart';
+import '../../theme.dart';
 
 class HistoricoFormScreen extends StatefulWidget {
   const HistoricoFormScreen({super.key});
@@ -109,7 +110,7 @@ class _HistoricoFormScreenState extends State<HistoricoFormScreen> {
       setState(() => _loading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Erro: $e'), backgroundColor: context.colors.redBadge),
         );
       }
     }
@@ -126,9 +127,9 @@ class _HistoricoFormScreenState extends State<HistoricoFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             if (_maquinas.isEmpty)
-              const InputDecorator(
-                decoration: InputDecoration(labelText: 'Máquina'),
-                child: Text('Carregando...', style: TextStyle(color: Colors.grey)),
+              InputDecorator(
+                decoration: const InputDecoration(labelText: 'Máquina'),
+                child: Text('Carregando...', style: TextStyle(color: context.colors.muted)),
               )
             else
               DropdownButtonFormField<int>(
@@ -145,9 +146,9 @@ class _HistoricoFormScreenState extends State<HistoricoFormScreen> {
               ),
             const SizedBox(height: 14),
             if (_tecnicos.isEmpty)
-              const InputDecorator(
-                decoration: InputDecoration(labelText: 'Técnico'),
-                child: Text('Carregando...', style: TextStyle(color: Colors.grey)),
+              InputDecorator(
+                decoration: const InputDecoration(labelText: 'Técnico'),
+                child: Text('Carregando...', style: TextStyle(color: context.colors.muted)),
               )
             else
               DropdownButtonFormField<int>(
@@ -177,20 +178,22 @@ class _HistoricoFormScreenState extends State<HistoricoFormScreen> {
               children: [
                 Expanded(
                   child: InkWell(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     onTap: () => _selecionarData(true),
                     child: InputDecorator(
                       decoration: const InputDecoration(labelText: 'Data início'),
-                      child: Text(fmt.format(_dataInicio)),
+                      child: Text(fmt.format(_dataInicio), style: AppTheme.mono(fontSize: 14, color: context.colors.text)),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: InkWell(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     onTap: () => _selecionarData(false),
                     child: InputDecorator(
                       decoration: const InputDecoration(labelText: 'Data fim'),
-                      child: Text(fmt.format(_dataFim)),
+                      child: Text(fmt.format(_dataFim), style: AppTheme.mono(fontSize: 14, color: context.colors.text)),
                     ),
                   ),
                 ),
@@ -243,10 +246,10 @@ class _HistoricoFormScreenState extends State<HistoricoFormScreen> {
             ElevatedButton(
               onPressed: _loading ? null : _salvar,
               child: _loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: context.colors.muted, strokeWidth: 2),
                     )
                   : const Text('Registrar Manutenção'),
             ),

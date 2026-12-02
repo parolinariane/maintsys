@@ -1,71 +1,91 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 
+/// Tons de badge do sistema web (.badge-green, .badge-red, .badge-yellow,
+/// .badge-blue, .badge-orange, .badge-gray).
+enum BadgeTone { green, red, yellow, blue, orange, gray }
+
+/// Badge arredondado no estilo do web: fundo suave, borda leve e texto na cor do tom.
 class StatusBadge extends StatelessWidget {
   final String label;
-  final Color color;
+  final BadgeTone tone;
   final double fontSize;
 
   const StatusBadge({
     super.key,
     required this.label,
-    required this.color,
+    this.tone = BadgeTone.gray,
     this.fontSize = 11,
   });
 
-  factory StatusBadge.maquina(String status) {
-    final (label, color) = switch (status) {
-      'operacional' => ('Operacional', const Color(0xFF2E7D32)),
-      'em_manutencao' => ('Em Manutenção', const Color(0xFFE65100)),
-      'parada_critica' => ('Parada Crítica', const Color(0xFFC62828)),
-      'inativa' => ('Inativa', const Color(0xFF546E7A)),
-      _ => ('Desconhecido', Colors.grey),
+  /// Cor do tom no tema atual (claro ou escuro).
+  static Color toneColor(BuildContext context, BadgeTone tone) {
+    final c = context.colors;
+    return switch (tone) {
+      BadgeTone.green => c.green,
+      BadgeTone.red => c.redBadge,
+      BadgeTone.yellow => c.yellow,
+      BadgeTone.blue => c.blue,
+      BadgeTone.orange => c.orange,
+      BadgeTone.gray => c.gray,
     };
-    return StatusBadge(label: label, color: color);
+  }
+
+  factory StatusBadge.maquina(String status) {
+    final (label, tone) = switch (status) {
+      'operacional' => ('Operacional', BadgeTone.green),
+      'em_manutencao' => ('Em Manutenção', BadgeTone.yellow),
+      'parada_critica' => ('Parada Crítica', BadgeTone.red),
+      'inativa' => ('Inativa', BadgeTone.gray),
+      _ => ('Desconhecido', BadgeTone.gray),
+    };
+    return StatusBadge(label: label, tone: tone);
   }
 
   factory StatusBadge.ordem(String status) {
-    final (label, color) = switch (status) {
-      'aberta' => ('Aberta', const Color(0xFF1565C0)),
-      'em_andamento' => ('Em Andamento', const Color(0xFFE65100)),
-      'concluida' => ('Concluída', const Color(0xFF2E7D32)),
-      'cancelada' => ('Cancelada', const Color(0xFF546E7A)),
-      _ => ('Desconhecido', Colors.grey),
+    final (label, tone) = switch (status) {
+      'aberta' => ('Aberta', BadgeTone.blue),
+      'em_andamento' => ('Em Andamento', BadgeTone.yellow),
+      'concluida' => ('Concluída', BadgeTone.green),
+      'cancelada' => ('Cancelada', BadgeTone.gray),
+      _ => ('Desconhecido', BadgeTone.gray),
     };
-    return StatusBadge(label: label, color: color);
+    return StatusBadge(label: label, tone: tone);
   }
 
   factory StatusBadge.prioridade(String prioridade) {
-    final (label, color) = switch (prioridade) {
-      'baixa' => ('Baixa', const Color(0xFF2E7D32)),
-      'media' => ('Média', const Color(0xFF1565C0)),
-      'alta' => ('Alta', const Color(0xFFE65100)),
-      'critica' => ('Crítica', const Color(0xFFC62828)),
-      _ => ('Normal', Colors.grey),
+    final (label, tone) = switch (prioridade) {
+      'baixa' => ('Baixa', BadgeTone.gray),
+      'media' => ('Média', BadgeTone.yellow),
+      'alta' => ('Alta', BadgeTone.orange),
+      'critica' => ('Crítica', BadgeTone.red),
+      _ => ('Normal', BadgeTone.gray),
     };
-    return StatusBadge(label: label, color: color);
+    return StatusBadge(label: label, tone: tone);
   }
 
   factory StatusBadge.tipo(String tipo) {
-    final (label, color) = switch (tipo) {
-      'preventiva' => ('Preventiva', const Color(0xFF1565C0)),
-      'corretiva' => ('Corretiva', const Color(0xFFE65100)),
-      _ => ('Desconhecido', Colors.grey),
+    final (label, tone) = switch (tipo) {
+      'preventiva' => ('Preventiva', BadgeTone.blue),
+      'corretiva' => ('Corretiva', BadgeTone.orange),
+      _ => ('Desconhecido', BadgeTone.gray),
     };
-    return StatusBadge(label: label, color: color);
+    return StatusBadge(label: label, tone: tone);
   }
 
   @override
   Widget build(BuildContext context) {
+    final color = toneColor(context, tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.4)),
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: AppTheme.sans(
           color: color,
           fontSize: fontSize,
           fontWeight: FontWeight.w600,
